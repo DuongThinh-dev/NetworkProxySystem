@@ -29,7 +29,7 @@
                 label: "Bị chặn",
                 value: formatNumber(data.blockedLogs),
                 hint: `<strong>${formatPercent(data.blockedLogs, data.totalLogs)}</strong> tổng lưu lượng`,
-                icon: "⛔"
+                icon: "×"
             },
             {
                 tone: "green",
@@ -206,7 +206,7 @@
             container.innerHTML = emptyState(
                 "Chưa có hoạt động quản trị",
                 "Các thao tác thêm/sửa/xóa rule sẽ được ghi lại tại đây.",
-                "⏱"
+                "◷"
             );
             return;
         }
