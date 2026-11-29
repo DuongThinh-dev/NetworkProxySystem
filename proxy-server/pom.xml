@@ -19,6 +19,7 @@
         <sshd.version>2.12.1</sshd.version>
         <junit.version>5.11.0</junit.version>
         <mssql-jdbc.version>13.6.0.jre11</mssql-jdbc.version>
+        <mysql-connector.version>8.3.0</mysql-connector.version>
     </properties>
 
     <dependencies>
@@ -36,6 +37,14 @@
             <groupId>com.microsoft.sqlserver</groupId>
             <artifactId>mssql-jdbc</artifactId>
             <version>${mssql-jdbc.version}</version>
+        </dependency>
+        <!-- The current branch uses MySQL for admin-api, so the proxy can use
+             the same database. SQL Server remains supported for older setups. -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>${mysql-connector.version}</version>
+            <scope>runtime</scope>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>

@@ -10,8 +10,10 @@ public record DatabaseConfig(
 ) {
 
     public DatabaseConfig {
-        if (jdbcUrl == null || !jdbcUrl.startsWith("jdbc:sqlserver://")) {
-            throw new IllegalArgumentException("A SQL Server JDBC URL is required");
+        if (jdbcUrl == null || !(jdbcUrl.startsWith("jdbc:mysql://")
+                || jdbcUrl.startsWith("jdbc:sqlserver://"))) {
+            throw new IllegalArgumentException(
+                    "A MySQL or SQL Server JDBC URL is required");
         }
         username = username == null ? "" : username;
         password = password == null ? "" : password;
@@ -21,9 +23,10 @@ public record DatabaseConfig(
         return new DatabaseConfig(
                 booleanValue(properties, "database.enabled", "NETWORK_PROXY_DB_ENABLED", false),
                 value(properties, "database.url", "NETWORK_PROXY_DB_URL",
-                        "jdbc:sqlserver://localhost:1433;databaseName=NetworkProxyDB;"
-                                + "encrypt=true;trustServerCertificate=false;loginTimeout=10"),
-                value(properties, "database.username", "NETWORK_PROXY_DB_USERNAME", ""),
+                        "jdbc:mysql://localhost:3307/NetworkProxyDB"
+                                + "?useSSL=false&serverTimezone=UTC"
+                                + "&allowPublicKeyRetrieval=true"),
+                value(properties, "database.username", "NETWORK_PROXY_DB_USERNAME", "root"),
                 secretValue(properties, "database.password", "NETWORK_PROXY_DB_PASSWORD")
         );
     }

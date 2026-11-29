@@ -3,7 +3,7 @@ const NAV_ITEMS = [
     { id: "rules", label: "Access Rules", href: "/pages/access-rules.html", icon: "⚙" },
     { id: "logs", label: "Connection Logs", href: "/pages/connection-logs.html", icon: "≡" },
     { id: "clients", label: "Clients", href: "/pages/clients.html", icon: "◉" },
-    { id: "audit", label: "Audit Logs", href: "/pages/audit-logs.html", icon: "⏱" }
+    { id: "audit", label: "Audit Logs", href: "/pages/audit-logs.html", icon: "◷" }
 ];
 
 function initials(name) {
