@@ -7,6 +7,11 @@ D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\handl
 D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\handler\HttpsHandler.java
 D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\handler\ProtocolHandler.java
 D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\handler\SshHandler.java
+D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\https\ConnectRequest.java
+D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\https\ConnectRequestParser.java
+D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\https\HttpsConnectionConfig.java
+D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\https\HttpsException.java
+D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\https\HttpsTunnelManager.java
 D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\logging\ConnectionLog.java
 D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\logging\ConnectionLogger.java
 D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\network\DataRelay.java
@@ -17,3 +22,11 @@ D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\repos
 D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\security\AccessControlService.java
 D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\security\AccessRule.java
 D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\security\RuleManager.java
+D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\ssh\SshAuthenticationException.java
+D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\ssh\SshAuthenticationProvider.java
+D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\ssh\SshClientConfig.java
+D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\ssh\SshConnection.java
+D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\ssh\SshConnectionManager.java
+D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\ssh\SshException.java
+D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\ssh\SshHostKeyVerificationException.java
+D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\ssh\SshSessionManager.java

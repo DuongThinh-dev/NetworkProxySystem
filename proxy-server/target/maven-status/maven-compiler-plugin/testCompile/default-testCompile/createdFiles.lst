@@ -1,0 +1,4 @@
+com\networkproxy\ssh\SshClientConfigTest.class
+com\networkproxy\ssh\SshConnectionManagerIntegrationTest.class
+com\networkproxy\https\ConnectRequestParserTest.class
+com\networkproxy\https\HttpsTunnelManagerTest.class
