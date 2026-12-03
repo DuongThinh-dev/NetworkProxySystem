@@ -1,4 +1,4 @@
-package main.java.com.networkproxy.admin;
+package com.networkproxy.admin;
 
 public class AdminApplication {
     

@@ -1,19 +1,19 @@
-D:\Lập trình mạng\Bài tập lớn\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\config\ProxyConfig.java
-D:\Lập trình mạng\Bài tập lớn\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\core\ClientHandler.java
-D:\Lập trình mạng\Bài tập lớn\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\core\ConnectionManager.java
-D:\Lập trình mạng\Bài tập lớn\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\core\ProxyServer.java
-D:\Lập trình mạng\Bài tập lớn\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\handler\HandlerDispatcher.java
-D:\Lập trình mạng\Bài tập lớn\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\handler\HttpHandler.java
-D:\Lập trình mạng\Bài tập lớn\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\handler\HttpsHandler.java
-D:\Lập trình mạng\Bài tập lớn\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\handler\ProtocolHandler.java
-D:\Lập trình mạng\Bài tập lớn\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\handler\SshHandler.java
-D:\Lập trình mạng\Bài tập lớn\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\logging\ConnectionLog.java
-D:\Lập trình mạng\Bài tập lớn\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\logging\ConnectionLogger.java
-D:\Lập trình mạng\Bài tập lớn\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\network\DataRelay.java
-D:\Lập trình mạng\Bài tập lớn\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\network\SocketManager.java
-D:\Lập trình mạng\Bài tập lớn\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\ProxyApplication.java
-D:\Lập trình mạng\Bài tập lớn\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\repository\LogRepository.java
-D:\Lập trình mạng\Bài tập lớn\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\repository\RuleRepository.java
-D:\Lập trình mạng\Bài tập lớn\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\security\AccessControlService.java
-D:\Lập trình mạng\Bài tập lớn\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\security\AccessRule.java
-D:\Lập trình mạng\Bài tập lớn\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\security\RuleManager.java
+D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\config\ProxyConfig.java
+D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\core\ClientHandler.java
+D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\core\ConnectionManager.java
+D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\core\ProxyServer.java
+D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\handler\HandlerDispatcher.java
+D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\handler\HttpHandler.java
+D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\handler\HttpsHandler.java
+D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\handler\ProtocolHandler.java
+D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\handler\SshHandler.java
+D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\logging\ConnectionLog.java
+D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\logging\ConnectionLogger.java
+D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\network\DataRelay.java
+D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\network\SocketManager.java
+D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\ProxyApplication.java
+D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\repository\LogRepository.java
+D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\repository\RuleRepository.java
+D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\security\AccessControlService.java
+D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\security\AccessRule.java
+D:\Projects\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\security\RuleManager.java

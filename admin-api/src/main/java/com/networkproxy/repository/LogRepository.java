@@ -1,4 +1,4 @@
-package main.java.com.networkproxy.repository;
+package com.networkproxy.repository;
 
 public class LogRepository {
     

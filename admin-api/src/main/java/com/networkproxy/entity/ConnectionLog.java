@@ -1,4 +1,4 @@
-package main.java.com.networkproxy.entity;
+package com.networkproxy.entity;
 
 public class ConnectionLog {
     

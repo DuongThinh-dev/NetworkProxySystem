@@ -1,4 +1,4 @@
-package main.java.com.networkproxy.service;
+package com.networkproxy.service;
 
 public class LogService {
     
