@@ -31,9 +31,11 @@ public class ProxyApplication {
         AccessControlService accessControlService;
         ConnectionLogger connectionLogger;
         try {
+            System.out.println("Database enabled: " + databaseConfig.enabled());
             ruleManager = databaseConfig.enabled()
                     ? new RuleManager(new RuleRepository(databaseConfig))
                     : new RuleManager(List::of);
+            System.out.println("Loaded " + ruleManager.getRules().size() + " active rules from database");
             accessControlService = new AccessControlService(ruleManager);
 
             // Khi database tắt, dùng no-op logger thay vì cố ghi log vào DB.

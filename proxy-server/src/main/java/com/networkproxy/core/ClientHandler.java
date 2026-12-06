@@ -91,12 +91,14 @@ public class ClientHandler implements Runnable {
                     new BufferedInputStream(clientSocket.getInputStream());
             input.mark(4096);
             String requestLine = readRequestLine(input);
+            System.out.println("Request line: " + (requestLine != null ? requestLine : "NULL"));
             input.reset();
             HandlerDispatcher.Protocol protocol =
                     requestLine != null
                             && requestLine.regionMatches(true, 0, "CONNECT ", 0, 8)
                             ? HandlerDispatcher.Protocol.HTTPS
                             : HandlerDispatcher.Protocol.HTTP;
+            System.out.println("Protocol: " + protocol);
             dispatcher.dispatch(protocol, clientSocket, input);
 
         } catch (SocketTimeoutException e) {
@@ -109,8 +111,9 @@ public class ClientHandler implements Runnable {
 
             System.err.println(
                     "Loi Client " + clientAddress +
-                    ": " + e.getMessage()
+                    ": " + e.getClass().getSimpleName() + " - " + e.getMessage()
             );
+            e.printStackTrace();
 
         } finally {
 

@@ -52,14 +52,18 @@ public class HttpsHandler implements ProtocolHandler {
     @Override
     public void handle(Socket clientSocket, BufferedInputStream input)
             throws IOException {
+        String clientAddress = clientSocket.getInetAddress().getHostAddress();
         OutputStream output = clientSocket.getOutputStream();
         try {
+            System.out.println("[HTTPS] Processing CONNECT from " + clientAddress);
             if (!enabled) {
+                System.out.println("[HTTPS] HTTPS disabled - sending 403");
                 sendError(output, 403, "HTTPS proxy is disabled");
                 return;
             }
             byte[] headerBytes = readHeaders(input);
             if (headerBytes == null) {
+                System.out.println("[HTTPS] No headers received");
                 return;
             }
             String headerBlock =
@@ -69,6 +73,7 @@ public class HttpsHandler implements ProtocolHandler {
                 throw new HttpsException(400, "Invalid CONNECT request");
             }
             ConnectRequest request = parser.parse(lines[0]);
+            System.out.println("[HTTPS] Target: " + request.host() + ":" + request.port());
             AccessControlService.AccessRequest accessRequest = null;
             AccessControlService.AccessDecision decision = null;
             if (accessControlService != null) {
@@ -79,7 +84,10 @@ public class HttpsHandler implements ProtocolHandler {
                         request.port(),
                         "HTTPS");
                 decision = accessControlService.decide(accessRequest);
+                Long ruleId = decision.matchedRule() != null ? decision.matchedRule().id() : null;
+                System.out.println("[HTTPS] Access decision: " + decision.action() + " (rule " + ruleId + ")");
                 if (decision.action() == AccessRule.Action.BLOCK) {
+                    System.out.println("[HTTPS] BLOCKED by rule - sending 403");
                     if (connectionLogger != null) {
                         connectionLogger.log(
                                 accessRequest,
@@ -91,19 +99,25 @@ public class HttpsHandler implements ProtocolHandler {
                     return;
                 }
             }
+            System.out.println("[HTTPS] Connecting to upstream...");
             Socket upstream;
             try {
                 upstream = tunnelManager.connect(request);
+                System.out.println("[HTTPS] Connected to upstream successfully");
             } catch (HttpsException e) {
+                System.err.println("[HTTPS] HttpsException: " + e.getMessage());
                 logError(accessRequest, decision, "HTTPS tunnel setup failed");
                 throw e;
             } catch (IOException e) {
+                System.err.println("[HTTPS] IOException: " + e.getMessage());
+                e.printStackTrace();
                 logError(accessRequest, decision, "HTTPS tunnel setup failed");
                 sendError(output, 502, "Unable to connect to destination");
                 return;
             }
             try (upstream) {
                 writeEstablished(output);
+                System.out.println("[HTTPS] Sent 200 Connection Established");
                 if (accessControlService != null && connectionLogger != null) {
                     connectionLogger.log(
                             accessRequest,
@@ -111,18 +125,24 @@ public class HttpsHandler implements ProtocolHandler {
                             ConnectionLog.ExecutionStatus.CONNECTED,
                             null);
                 }
+                System.out.println("[HTTPS] Starting relay...");
                 try {
                     tunnelManager.relay(clientSocket, upstream);
+                    System.out.println("[HTTPS] Relay completed");
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                     throw new IOException("HTTPS tunnel interrupted", e);
                 }
             }
         } catch (HttpsException e) {
+            System.err.println("[HTTPS] HttpsException: " + e.getStatusCode() + " " + e.getMessage());
             sendError(output, e.getStatusCode(), e.getMessage());
         } catch (IllegalArgumentException e) {
+            System.err.println("[HTTPS] IllegalArgumentException: " + e.getMessage());
             sendError(output, 400, e.getMessage());
         } catch (IOException e) {
+            System.err.println("[HTTPS] IOException: " + e.getMessage());
+            e.printStackTrace();
             sendError(output, 502, "Unable to connect to destination");
         }
     }
