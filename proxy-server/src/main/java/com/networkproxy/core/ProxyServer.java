@@ -26,63 +26,33 @@ public class ProxyServer {
 
     // Khởi động Proxy Server
     public void start() throws IOException {
-
         serverSocket = new ServerSocket();
-
         serverSocket.setReuseAddress(true);
-
-        serverSocket.bind(
-                new java.net.InetSocketAddress(config.getPort())
-        );
-
+        serverSocket.bind(new java.net.InetSocketAddress(config.getPort()));
         running = true;
-
         System.out.println("--------------------------------");
         System.out.println("      JAVA PROXY SERVER");
         System.out.println("--------------------------------");
-        System.out.println("Proxy dang chay tai port: "
-                + config.getPort());
-
+        System.out.println("Proxy dang chay tai port: " + config.getPort());
         while (running) {
-
             try {
-
                 // Chờ Client kết nối
                 Socket clientSocket = serverSocket.accept();
-
                 clientSocket.setTcpNoDelay(true);
-
-                System.out.println(
-                        "Chap nhan ket noi tu: "
-                        + clientSocket.getInetAddress().getHostAddress()
-                );
+                System.out.println("Chap nhan ket noi tu: " + clientSocket.getInetAddress().getHostAddress());
 
                 // Chuyển Client cho ConnectionManager xử lý
-                connectionManager.handleClient(
-                        clientSocket,
-                        config.getClientTimeout()
-                );
+                connectionManager.handleClient(clientSocket, config.getClientTimeout());
 
             } catch (SocketException e) {
-
-                if (running) {
-                    System.err.println(
-                            "Loi Socket: " + e.getMessage()
-                    );
-                }
-
+                if (running) { System.err.println("Loi Socket: " + e.getMessage());}
                 break;
-
             } catch (IOException e) {
-
-                if (running) {
-                    System.err.println(
-                            "Loi tiep nhan Client: " + e.getMessage()
-                    );
+                if (running) { 
+                    System.err.println("Loi tiep nhan Client: " + e.getMessage());
                 }
             }
         }
-
         System.out.println("Proxy Server da dung.");
     }
 

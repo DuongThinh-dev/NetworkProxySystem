@@ -25,20 +25,14 @@ public class AuditService {
     }
 
     public void record(
-            AdminPrincipal principal,
-            String action,
-            String entityType,
-            Long entityId,
-            String details
+            AdminPrincipal principal, String action, String entityType,
+            Long entityId, String details
     ) {
         try {
             auditLogRepository.insert(
                     principal == null ? null : principal.userId(),
                     principal == null ? null : principal.username(),
-                    action,
-                    entityType,
-                    entityId,
-                    details);
+                    action, entityType, entityId, details);
         } catch (DataAccessException exception) {
             log.warn("Không ghi được audit log: {}", exception.getMessage());
         }

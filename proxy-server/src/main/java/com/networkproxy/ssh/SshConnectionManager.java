@@ -10,19 +10,14 @@ import java.nio.file.Files;
 import java.util.Set;
 
 public class SshConnectionManager implements AutoCloseable {
-
     private final SshClient client;
     private final SshSessionManager sessionManager;
     private final SshAuthenticationProvider authenticationProvider;
     private final Set<String> allowedHosts;
-
     public SshConnectionManager(SshClientConfig config) throws SshException {
         this(config, Set.of(config.host()));
     }
-
-    public SshConnectionManager(
-            SshClientConfig config,
-            Set<String> allowedHosts
+    public SshConnectionManager(SshClientConfig config, Set<String> allowedHosts
     ) throws SshException {
         if (!Files.isRegularFile(config.knownHostsPath())) {
             throw new SshException("Known hosts file does not exist");

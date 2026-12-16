@@ -10,17 +10,12 @@ import org.springframework.web.client.RestClient;
 
 @Service
 public class ProxyControlClient {
-
-    private static final Logger log =
-            LoggerFactory.getLogger(ProxyControlClient.class);
+    private static final Logger log = LoggerFactory.getLogger(ProxyControlClient.class);
     private static final String TOKEN_HEADER = "X-Admin-Token";
-
     private final ProxyControlProperties properties;
     private final RestClient restClient;
-
     public ProxyControlClient(ProxyControlProperties properties) {
         this.properties = properties;
-
         SimpleClientHttpRequestFactory requestFactory =
                 new SimpleClientHttpRequestFactory();
         requestFactory.setConnectTimeout(2_000);
@@ -31,7 +26,6 @@ public class ProxyControlClient {
                 .baseUrl(properties.url())
                 .build();
     }
-
     public ProxyStats stats() {
         if (!properties.enabled()) {
             return ProxyStats.offline("Chưa bật proxy control");

@@ -3,13 +3,8 @@ package com.networkproxy.ssh;
 import java.nio.file.Path;
 
 public record SshClientConfig(
-        String host,
-        int port,
-        String username,
-        int connectTimeoutMillis,
-        Path knownHostsPath,
-        Path privateKeyPath,
-        String password
+        String host, int port, String username, int connectTimeoutMillis,
+        Path knownHostsPath, Path privateKeyPath, String password
 ) {
     public SshClientConfig {
         if (host == null || host.isBlank()
@@ -26,14 +21,9 @@ public record SshClientConfig(
     }
 
     public SshClientConfig(
-            String host,
-            int port,
-            String username,
-            int connectTimeoutMillis,
-            Path knownHostsPath,
-            Path privateKeyPath
+            String host, int port, String username,
+            int connectTimeoutMillis, Path knownHostsPath, Path privateKeyPath
     ) {
-        this(host, port, username, connectTimeoutMillis, knownHostsPath,
-                privateKeyPath, null);
+        this(host, port, username, connectTimeoutMillis, knownHostsPath, privateKeyPath, null);
     }
 }

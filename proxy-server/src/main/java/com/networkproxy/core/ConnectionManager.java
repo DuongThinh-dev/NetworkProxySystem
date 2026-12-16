@@ -18,9 +18,7 @@ import java.util.concurrent.RejectedExecutionException;
 public class ConnectionManager {
 
     private final ExecutorService executorService;
-
-    private final Set<Socket> activeClients =
-            ConcurrentHashMap.newKeySet();
+    private final Set<Socket> activeClients = ConcurrentHashMap.newKeySet();
 
     private final SocketManager socketManager;
     private final ProxyConfig config;
@@ -31,10 +29,8 @@ public class ConnectionManager {
         this(config, createFallbackAccessControl(), createFallbackLogger());
     }
 
-    public ConnectionManager(
-            ProxyConfig config,
-            AccessControlService accessControlService,
-            ConnectionLogger connectionLogger
+    public ConnectionManager(ProxyConfig config, AccessControlService accessControlService, 
+        ConnectionLogger connectionLogger
     ) {
         this.config = config;
         this.accessControlService = accessControlService;
@@ -48,36 +44,21 @@ public class ConnectionManager {
 
     // Tiếp nhận và xử lý một Client
     public void handleClient(Socket clientSocket, int clientTimeout) {
-
         activeClients.add(clientSocket);
-
         try {
-
             executorService.execute(
-                    new ClientHandler(
-                            clientSocket,
-                            this,
-                            clientTimeout,
-                            config,
-                            accessControlService,
-                            connectionLogger
-                    )
+                new ClientHandler(clientSocket, this, clientTimeout, 
+                    config, accessControlService, connectionLogger)
             );
-
         } catch (RejectedExecutionException e) {
-
-            System.err.println("Khong the tiep nhan Client moi: "
-                    + e.getMessage());
-
+            System.err.println("Khong the tiep nhan Client moi: " + e.getMessage());
             removeClient(clientSocket);
         }
     }
 
     // Xóa Client khỏi danh sách kết nối
     public void removeClient(Socket clientSocket) {
-
         activeClients.remove(clientSocket);
-
         socketManager.closeSocket(clientSocket);
     }
 

@@ -9,24 +9,19 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 
 public final class LogRepository implements ConnectionLogWriter {
-
     private static final String INSERT_SQL = """
             INSERT INTO ConnectionLogs
                 (OccurredAt, ClientIp, Target, TargetPort, Protocol, Decision,
                  MatchedRuleId, ReasonCode, ExecutionStatus, ErrorMessage)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """;
-
     private final SqlServerConnectionFactory connectionFactory;
-
     public LogRepository(DatabaseConfig config) {
         this(new SqlServerConnectionFactory(config));
     }
-
     public LogRepository(SqlServerConnectionFactory connectionFactory) {
         this.connectionFactory = connectionFactory;
     }
-
     public void insert(ConnectionLog log) throws SQLException {
         try (Connection connection = connectionFactory.openConnection();
              PreparedStatement statement = connection.prepareStatement(INSERT_SQL)) {

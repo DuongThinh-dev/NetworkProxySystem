@@ -6,7 +6,6 @@ const API = (() => {
         if (options.body && !headers.has("Content-Type")) {
             headers.set("Content-Type", "application/json");
         }
-
         let response;
         try {
             response = await fetch(path, {
@@ -17,18 +16,15 @@ const API = (() => {
         } catch (error) {
             throw new Error("Không kết nối được Admin API. Kiểm tra server đã chạy chưa.");
         }
-
         if (response.status === 401) {
             if (!window.location.pathname.endsWith("/login.html")) {
                 window.location.replace("/login.html");
             }
             throw new Error("UNAUTHORIZED");
         }
-
         if (response.status === 204) {
             return null;
         }
-
         const text = await response.text();
         let data = null;
         if (text) {
@@ -38,14 +34,12 @@ const API = (() => {
                 data = text;
             }
         }
-
         if (!response.ok) {
             const message = data && typeof data === "object"
                 ? (data.message || data.error)
                 : data;
             throw new Error(message || `HTTP ${response.status}`);
         }
-
         return data;
     }
 

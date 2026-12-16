@@ -180,7 +180,8 @@ public class HttpHandler implements ProtocolHandler {
             OutputStream remoteOutput = remoteSocket.getOutputStream();
             writeRequest(remoteOutput, lines, target, body);
             relayResponse(remoteSocket, clientOutput);
-        } catch (IOException e) {
+        } 
+        catch (IOException e) {
         if (connectionLogger != null) {
             connectionLogger.log(
                     accessRequest,

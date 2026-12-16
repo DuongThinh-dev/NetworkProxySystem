@@ -18,7 +18,8 @@ services:
       - ./database/mysql-indexes.sql:/docker-entrypoint-initdb.d/02-indexes.sql
     command: --default-authentication-plugin=mysql_native_password
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      # test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p123456"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -26,3 +27,4 @@ services:
 volumes:
   mysql_data:
     driver: local
+

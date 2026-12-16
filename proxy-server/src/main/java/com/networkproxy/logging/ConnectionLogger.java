@@ -10,18 +10,14 @@ import java.time.ZoneOffset;
 import java.util.Objects;
 
 public final class ConnectionLogger {
-
     private final ConnectionLogWriter logWriter;
-
     public ConnectionLogger(LogRepository logRepository) {
         this((ConnectionLogWriter) Objects.requireNonNull(
                 logRepository, "Log repository is required"));
     }
-
     public ConnectionLogger(ConnectionLogWriter logWriter) {
         this.logWriter = Objects.requireNonNull(logWriter, "Log writer is required");
     }
-
     public boolean log(
             AccessControlService.AccessRequest request,
             AccessControlService.AccessDecision decision
@@ -32,7 +28,6 @@ public final class ConnectionLogger {
                         : ConnectionLog.ExecutionStatus.CONNECTED;
         return log(request, decision, status, null);
     }
-
     public boolean log(
             AccessControlService.AccessRequest request,
             AccessControlService.AccessDecision decision,

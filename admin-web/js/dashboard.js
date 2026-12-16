@@ -98,7 +98,6 @@
         const proxy = data.proxy || {};
         const container = document.getElementById("proxy-status");
         const badge = document.getElementById("proxy-status-badge");
-
         if (proxy.online) {
             badge.className = "badge badge--success";
             badge.innerHTML = '<span class="badge-dot"></span>Online';

@@ -77,18 +77,11 @@ public class ClientHandler implements Runnable {
 
     @Override
     public void run() {
-
-        String clientAddress =
-                clientSocket.getInetAddress().getHostAddress();
-
+        String clientAddress = clientSocket.getInetAddress().getHostAddress();
         System.out.println("Client ket noi: " + clientAddress);
-
         try {
-
             clientSocket.setSoTimeout(clientTimeout);
-
-            BufferedInputStream input =
-                    new BufferedInputStream(clientSocket.getInputStream());
+            BufferedInputStream input = new BufferedInputStream(clientSocket.getInputStream());
             input.mark(4096);
             String requestLine = readRequestLine(input);
             System.out.println("Request line: " + (requestLine != null ? requestLine : "NULL"));
@@ -100,27 +93,16 @@ public class ClientHandler implements Runnable {
                             : HandlerDispatcher.Protocol.HTTP;
             System.out.println("Protocol: " + protocol);
             dispatcher.dispatch(protocol, clientSocket, input);
-
         } catch (SocketTimeoutException e) {
-
-            System.out.println(
-                    "Client timeout: " + clientAddress
-            );
-
+            System.out.println("Client timeout: " + clientAddress);
         } catch (IOException e) {
-
             System.err.println(
                     "Loi Client " + clientAddress +
                     ": " + e.getClass().getSimpleName() + " - " + e.getMessage()
             );
             e.printStackTrace();
-
         } finally {
-
-            System.out.println(
-                    "Client ngat ket noi: " + clientAddress
-            );
-
+            System.out.println("Client ngat ket noi: " + clientAddress);
             connectionManager.removeClient(clientSocket);
         }
     }

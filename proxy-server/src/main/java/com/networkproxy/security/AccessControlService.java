@@ -14,6 +14,17 @@ public final class AccessControlService {
         this.ruleManager = Objects.requireNonNull(ruleManager, "Rule manager is required");
     }
 
+    // public AccessDecision decide(AccessRequest request) {
+    //     Objects.requireNonNull(request, "Access request is required");
+
+    //     for (AccessRule rule : ruleManager.getRules()) {
+    //         if (matches(rule, request)) {
+    //             return new AccessDecision(rule.action(), RULE_MATCH, rule);
+    //         }
+    //     }
+    //     return new AccessDecision(AccessRule.Action.BLOCK, DEFAULT_DENY, null);
+    // }
+
     public AccessDecision decide(AccessRequest request) {
         Objects.requireNonNull(request, "Access request is required");
 
@@ -22,7 +33,9 @@ public final class AccessControlService {
                 return new AccessDecision(rule.action(), RULE_MATCH, rule);
             }
         }
-        return new AccessDecision(AccessRule.Action.BLOCK, DEFAULT_DENY, null);
+
+        // Không có rule nào phù hợp thì mặc định cho phép truy cập.
+        return new AccessDecision(AccessRule.Action.ALLOW, "DEFAULT_ALLOW", null);
     }
 
     private static boolean matches(AccessRule rule, AccessRequest request) {
@@ -39,8 +52,51 @@ public final class AccessControlService {
         return expected == null || expected.equals(actual);
     }
 
+    // private static boolean matchesTarget(String target, String host, String destinationIp) {
+    //     return target == null || target.equals(host) || target.equals(destinationIp);
+    // }
+
     private static boolean matchesTarget(String target, String host, String destinationIp) {
-        return target == null || target.equals(host) || target.equals(destinationIp);
+        if (target == null) {
+            return true;
+        }
+
+        // So khớp trực tiếp với địa chỉ IP đích
+        if (target.equals(destinationIp)) {
+            return true;
+        }
+
+        // Chuẩn hóa tên miền trước khi so khớp
+        String normalizedTarget = normalizeDomain(target);
+        String normalizedHost = normalizeDomain(host);
+
+        // So khớp chính xác
+        if (normalizedTarget.equals(normalizedHost)) {
+            return true;
+        }
+
+        // Cho phép tên miền con khớp với tên miền gốc
+        return normalizedHost.endsWith("." + normalizedTarget);
+    }
+
+    private static String normalizeDomain(String domain) {
+        if (domain == null) {
+            return "";
+        }
+
+        String normalized = domain.toLowerCase().trim();
+
+        // Loại bỏ dấu chấm ở cuối tên miền
+        if (normalized.endsWith(".")) {
+            normalized = normalized.substring(0, normalized.length() - 1);
+        }
+
+        // Chuẩn hóa www.example.com thành example.com
+        if (normalized.startsWith("www.")) {
+            normalized = normalized.substring(4);
+        }
+
+        return normalized;
     }
 
     public record AccessRequest(
@@ -48,8 +104,7 @@ public final class AccessControlService {
             String destinationHost,
             String destinationIp,
             int destinationPort,
-            String protocol
-    ) {
+            String protocol ) {
         public AccessRequest {
             clientIp = normalizeRequired(clientIp, "Client IP");
             destinationHost = normalizeHost(destinationHost);

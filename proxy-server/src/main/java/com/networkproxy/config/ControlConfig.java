@@ -6,17 +6,12 @@ import java.util.Properties;
  * Cấu hình cho control API nhỏ của proxy-server. Control API cho phép Admin
  * gửi lệnh reload rule mà không cần khởi động lại proxy.
  */
-public record ControlConfig(
-        boolean enabled,
-        String host,
-        int port,
-        String token
+public record ControlConfig(boolean enabled, String host, int port, String token
 ) {
 
     public ControlConfig {
         host = host == null || host.isBlank() ? "127.0.0.1" : host.trim();
         token = token == null ? "" : token;
-
         if (port < 1 || port > 65_535) {
             throw new IllegalArgumentException(
                     "proxy.control.port phải nằm trong khoảng 1..65535");
@@ -26,7 +21,6 @@ public record ControlConfig(
                     "proxy.control.token là bắt buộc khi bật proxy.control.enabled");
         }
     }
-
     public static ControlConfig from(Properties properties) {
         return new ControlConfig(
                 booleanValue(properties,

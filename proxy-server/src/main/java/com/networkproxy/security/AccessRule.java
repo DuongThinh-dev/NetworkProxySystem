@@ -3,14 +3,8 @@ package com.networkproxy.security;
 import java.util.Locale;
 
 public record AccessRule(
-        long id,
-        String clientIp,
-        String target,
-        Integer targetPort,
-        String protocol,
-        Action action,
-        int priority,
-        boolean enabled
+        long id, String clientIp, String target, Integer targetPort,
+        String protocol, Action action, int priority, boolean enabled
 ) {
 
     public AccessRule {

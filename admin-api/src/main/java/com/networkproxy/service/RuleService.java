@@ -53,18 +53,13 @@ public class RuleService {
         return RuleResponse.from(find(id));
     }
 
-    public RuleMutationResponse create(
-            RuleRequest request,
-            AdminPrincipal principal
+    public RuleMutationResponse create(RuleRequest request, AdminPrincipal principal
     ) {
         AccessRule rule = normalize(request);
         long id = ruleRepository.insert(rule);
         AccessRule saved = find(id);
-        auditService.record(principal, "CREATE", "ACCESS_RULE", id,
-                describe(saved));
-        return new RuleMutationResponse(
-                RuleResponse.from(saved),
-                proxyControlClient.reloadRules());
+        auditService.record(principal, "CREATE", "ACCESS_RULE", id, describe(saved));
+        return new RuleMutationResponse(RuleResponse.from(saved), proxyControlClient.reloadRules());
     }
 
     public RuleMutationResponse update(

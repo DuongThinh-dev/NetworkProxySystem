@@ -47,14 +47,9 @@ public class ProxyApplication {
                     "Khong the khoi tao Access Control va Logging", e);
         }
 
-        ConnectionManager connectionManager =
-                new ConnectionManager(config, accessControlService, connectionLogger);
-
-        ProxyServer proxyServer =
-                new ProxyServer(config, connectionManager);
-
-        ProxyControlServer controlServer = startControlServer(
-                controlConfig, ruleManager, connectionManager);
+        ConnectionManager connectionManager = new ConnectionManager(config, accessControlService, connectionLogger);
+        ProxyServer proxyServer = new ProxyServer(config, connectionManager);
+        ProxyControlServer controlServer = startControlServer(controlConfig, ruleManager, connectionManager);
 
         Runtime.getRuntime().addShutdownHook(
                 new Thread(() -> {

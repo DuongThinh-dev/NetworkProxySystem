@@ -46,16 +46,12 @@ public class AuthService {
                         "Không tìm thấy tài khoản quản trị"));
     }
 
-    public void changePassword(
-            long userId,
-            String currentPassword,
-            String newPassword
+    public void changePassword(long userId, String currentPassword, String newPassword
     ) {
         AdminUser user = adminUserRepository.findById(userId)
                 .orElseThrow(() -> new ApiException(
                         HttpStatus.NOT_FOUND,
                         "Không tìm thấy tài khoản quản trị"));
-
         if (currentPassword == null
                 || !passwordEncoder.matches(currentPassword, user.passwordHash())) {
             throw new ApiException(HttpStatus.BAD_REQUEST,
@@ -65,7 +61,6 @@ public class AuthService {
             throw new ApiException(HttpStatus.BAD_REQUEST,
                     "Mật khẩu mới phải khác mật khẩu hiện tại");
         }
-
         adminUserRepository.updatePassword(
                 userId,
                 passwordEncoder.encode(newPassword));
