@@ -30,6 +30,8 @@ CREATE TABLE IF NOT EXISTS ConnectionLogs
     LogId           BIGINT AUTO_INCREMENT NOT NULL,
     OccurredAt      TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     ClientIp        VARCHAR(45) NOT NULL,
+    DeviceName      VARCHAR(128) NULL,
+    MacAddress      VARCHAR(32) NULL,
     Target          VARCHAR(253) NOT NULL,
     TargetPort      INT NOT NULL,
     Protocol        VARCHAR(8) NOT NULL,

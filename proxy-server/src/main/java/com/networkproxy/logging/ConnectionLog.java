@@ -8,6 +8,8 @@ import java.util.Locale;
 public record ConnectionLog(
         LocalDateTime occurredAtUtc,
         String clientIp,
+        String deviceName,
+        String macAddress,
         String target,
         int targetPort,
         String protocol,
@@ -47,6 +49,21 @@ public record ConnectionLog(
                 && decision != AccessRule.Action.BLOCK) {
             throw new IllegalArgumentException("A blocked execution must have a BLOCK decision");
         }
+        deviceName = normalizeOptional(deviceName, 128);
+        macAddress = normalizeOptional(macAddress, 32);
+    }
+
+    private static String normalizeOptional(String value, int maxLength) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        if (trimmed.isEmpty()) {
+            return null;
+        }
+        return trimmed.length() <= maxLength
+                ? trimmed
+                : trimmed.substring(0, maxLength);
     }
 
     public enum ExecutionStatus {

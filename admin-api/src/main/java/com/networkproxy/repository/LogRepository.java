@@ -17,8 +17,9 @@ import java.util.Optional;
 public class LogRepository {
 
     private static final String SELECT = """
-            SELECT LogId, OccurredAt, ClientIp, Target, TargetPort, Protocol,
-                   Decision, MatchedRuleId, ReasonCode, ExecutionStatus, ErrorMessage
+            SELECT LogId, OccurredAt, ClientIp, DeviceName, MacAddress, Target,
+                   TargetPort, Protocol, Decision, MatchedRuleId, ReasonCode,
+                   ExecutionStatus, ErrorMessage
             FROM ConnectionLogs
             """;
 
@@ -27,6 +28,8 @@ public class LogRepository {
                     rs.getLong("LogId"),
                     toLocalDateTime(rs.getTimestamp("OccurredAt")),
                     rs.getString("ClientIp"),
+                    rs.getString("DeviceName"),
+                    rs.getString("MacAddress"),
                     rs.getString("Target"),
                     rs.getInt("TargetPort"),
                     rs.getString("Protocol"),
@@ -142,7 +145,9 @@ public class LogRepository {
         MapSqlParameterSource params = new MapSqlParameterSource();
 
         if (clientIp != null && !clientIp.isBlank()) {
-            where.append(" AND ClientIp LIKE :clientIp");
+            where.append(" AND (ClientIp LIKE :clientIp"
+                    + " OR DeviceName LIKE :clientIp"
+                    + " OR MacAddress LIKE :clientIp)");
             params.addValue("clientIp", "%" + clientIp.trim() + "%");
         }
         if (target != null && !target.isBlank()) {

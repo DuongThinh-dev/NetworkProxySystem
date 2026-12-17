@@ -67,6 +67,49 @@ class ConnectionLoggerTest {
     }
 
     @Test
+    void logsResolvedDeviceNameAndMacAddress() {
+        AtomicReference<ConnectionLog> captured = new AtomicReference<>();
+        ConnectionLogger logger = new ConnectionLogger(
+                log -> captured.set(log),
+                ip -> new ClientDeviceInfo("iQOO-Z9", "AA:1D:9B:ED:17:59"));
+        AccessControlService.AccessDecision decision =
+                new AccessControlService.AccessDecision(
+                        AccessRule.Action.ALLOW,
+                        AccessControlService.RULE_MATCH,
+                        rule(107, AccessRule.Action.ALLOW));
+
+        assertTrue(logger.log(REQUEST, decision));
+
+        ConnectionLog log = captured.get();
+        assertEquals("10.0.0.5", log.clientIp());
+        assertEquals("iQOO-Z9", log.deviceName());
+        assertEquals("AA:1D:9B:ED:17:59", log.macAddress());
+    }
+
+    @Test
+    void deviceResolverFailureStillPersistsLogWithoutDeviceInfo() {
+        AtomicReference<ConnectionLog> captured = new AtomicReference<>();
+        ConnectionLogger logger = new ConnectionLogger(
+                log -> captured.set(log),
+                ip -> {
+                    throw new IllegalStateException("resolver failure");
+                });
+        AccessControlService.AccessDecision decision =
+                new AccessControlService.AccessDecision(
+                        AccessRule.Action.ALLOW,
+                        AccessControlService.RULE_MATCH,
+                        rule(108, AccessRule.Action.ALLOW));
+
+        assertTrue(logger.log(REQUEST, decision));
+
+        ConnectionLog log = captured.get();
+        assertNotNull(log);
+        assertEquals("10.0.0.5", log.clientIp());
+        assertNull(log.deviceName());
+        assertNull(log.macAddress());
+    }
+
+    @Test
     void supportsCustomExecutionStatusAndErrorMessage() {
         AtomicReference<ConnectionLog> captured = new AtomicReference<>();
         ConnectionLogger logger = new ConnectionLogger(log -> captured.set(log));

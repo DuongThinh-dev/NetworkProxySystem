@@ -7,6 +7,7 @@ import com.networkproxy.control.ProxyControlServer;
 import com.networkproxy.core.ConnectionManager;
 import com.networkproxy.core.ProxyServer;
 import com.networkproxy.logging.ConnectionLogger;
+import com.networkproxy.logging.SystemDeviceInfoResolver;
 import com.networkproxy.repository.LogRepository;
 import com.networkproxy.repository.RuleRepository;
 import com.networkproxy.security.AccessControlService;
@@ -40,7 +41,8 @@ public class ProxyApplication {
 
             // Khi database tắt, dùng no-op logger thay vì cố ghi log vào DB.
             connectionLogger = databaseConfig.enabled()
-                    ? new ConnectionLogger(new LogRepository(databaseConfig))
+                    ? new ConnectionLogger(new LogRepository(databaseConfig),
+                            new SystemDeviceInfoResolver())
                     : new ConnectionLogger(log -> { });
         } catch (Exception e) {
             throw new IllegalStateException(

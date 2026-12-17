@@ -9,6 +9,8 @@ public record LogResponse(
         long id,
         Instant occurredAt,
         String clientIp,
+        String deviceName,
+        String macAddress,
         String target,
         int targetPort,
         String protocol,
@@ -26,6 +28,8 @@ public record LogResponse(
                         ? null
                         : log.occurredAt().toInstant(ZoneOffset.UTC),
                 log.clientIp(),
+                log.deviceName(),
+                log.macAddress(),
                 log.target(),
                 log.targetPort(),
                 log.protocol(),

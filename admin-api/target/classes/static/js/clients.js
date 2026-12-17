@@ -4,7 +4,7 @@
         return;
     }
 
-    initLayout("clients", "Clients", "Tổng hợp lưu lượng theo IP");
+    initLayout("clients", "Clients", "Tổng hợp lưu lượng theo IP, thiết bị và MAC");
 
     const state = {
         page: 0,
@@ -51,6 +51,8 @@
                 <thead>
                     <tr>
                         <th>Client IP</th>
+                        <th>Thiết bị</th>
+                        <th>Địa chỉ MAC</th>
                         <th>Tổng request</th>
                         <th>ALLOW</th>
                         <th>BLOCK</th>
@@ -64,6 +66,8 @@
                     ${data.content.map((client) => `
                         <tr>
                             <td class="mono"><strong>${escapeHtml(client.clientIp || "—")}</strong></td>
+                            <td class="cell-target" title="${escapeHtml(client.deviceName || "")}">${escapeHtml(client.deviceName || "—")}</td>
+                            <td class="mono">${escapeHtml(client.macAddress || "—")}</td>
                             <td>${formatNumber(client.totalRequests)}</td>
                             <td><span class="text-success">${formatNumber(client.allowed)}</span></td>
                             <td><span class="text-danger">${formatNumber(client.blocked)}</span></td>

@@ -21,41 +21,75 @@ public class ClientRepository {
     }
 
     public PageResponse<ClientSummary> findPage(String q, int page, int size) {
-        StringBuilder where = new StringBuilder(" WHERE 1=1");
+        String normalizedQuery = q == null ? null : q.trim();
+        boolean hasQuery = normalizedQuery != null && !normalizedQuery.isEmpty();
         MapSqlParameterSource params = new MapSqlParameterSource();
 
-        if (q != null && !q.isBlank()) {
-            where.append(" AND ClientIp LIKE :q");
-            params.addValue("q", "%" + q.trim() + "%");
+        String countSql = "SELECT COUNT(DISTINCT ClientIp) FROM ConnectionLogs";
+        if (hasQuery) {
+            countSql += " WHERE ClientIp LIKE :q"
+                    + " OR DeviceName LIKE :q"
+                    + " OR MacAddress LIKE :q";
+            params.addValue("q", "%" + normalizedQuery + "%");
         }
-
-        Long totalValue = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM (SELECT DISTINCT ClientIp"
-                        + " FROM ConnectionLogs" + where + ") clients",
-                params,
-                Long.class);
+        Long totalValue = jdbc.queryForObject(countSql, params, Long.class);
         long total = totalValue == null ? 0 : totalValue;
 
         params.addValue("offset", page * size);
         params.addValue("size", size);
 
-        String sql = """
-                SELECT ClientIp,
-                       COUNT(*) AS TotalRequests,
-                       SUM(CASE WHEN Decision = 'ALLOW' THEN 1 ELSE 0 END) AS Allowed,
-                       SUM(CASE WHEN Decision = 'BLOCK' THEN 1 ELSE 0 END) AS Blocked,
-                       SUM(CASE WHEN ExecutionStatus = 'ERROR' THEN 1 ELSE 0 END) AS Errors,
-                       MAX(OccurredAt) AS LastSeen
-                FROM ConnectionLogs
-                """ + where + """
-                 GROUP BY ClientIp
-                 ORDER BY LastSeen DESC, ClientIp ASC
-                 LIMIT :size OFFSET :offset
-                """;
+        StringBuilder sql = new StringBuilder("""
+                SELECT c.ClientIp,
+                       c.TotalRequests,
+                       c.Allowed,
+                       c.Blocked,
+                       c.Errors,
+                       c.LastSeen,
+                       (SELECT latest.DeviceName
+                        FROM ConnectionLogs latest
+                        WHERE latest.ClientIp = c.ClientIp
+                          AND latest.DeviceName IS NOT NULL
+                          AND latest.DeviceName <> ''
+                        ORDER BY latest.OccurredAt DESC, latest.LogId DESC
+                        LIMIT 1) AS DeviceName,
+                       (SELECT latest.MacAddress
+                        FROM ConnectionLogs latest
+                        WHERE latest.ClientIp = c.ClientIp
+                          AND latest.MacAddress IS NOT NULL
+                          AND latest.MacAddress <> ''
+                        ORDER BY latest.OccurredAt DESC, latest.LogId DESC
+                        LIMIT 1) AS MacAddress
+                FROM (
+                    SELECT ClientIp,
+                           COUNT(*) AS TotalRequests,
+                           SUM(CASE WHEN Decision = 'ALLOW' THEN 1 ELSE 0 END) AS Allowed,
+                           SUM(CASE WHEN Decision = 'BLOCK' THEN 1 ELSE 0 END) AS Blocked,
+                           SUM(CASE WHEN ExecutionStatus = 'ERROR' THEN 1 ELSE 0 END) AS Errors,
+                           MAX(OccurredAt) AS LastSeen
+                    FROM ConnectionLogs
+                    GROUP BY ClientIp
+                ) c
+                """);
+        if (hasQuery) {
+            sql.append("""
+                    WHERE c.ClientIp LIKE :q
+                       OR EXISTS (
+                           SELECT 1
+                           FROM ConnectionLogs filtered
+                           WHERE filtered.ClientIp = c.ClientIp
+                             AND (filtered.DeviceName LIKE :q
+                                  OR filtered.MacAddress LIKE :q)
+                       )
+                    """);
+        }
+        sql.append(" ORDER BY c.LastSeen DESC, c.ClientIp ASC"
+                + " LIMIT :size OFFSET :offset");
 
-        List<ClientSummary> content = jdbc.query(sql, params, (rs, rowNum) ->
+        List<ClientSummary> content = jdbc.query(sql.toString(), params, (rs, rowNum) ->
                 new ClientSummary(
                         rs.getString("ClientIp"),
+                        rs.getString("DeviceName"),
+                        rs.getString("MacAddress"),
                         rs.getLong("TotalRequests"),
                         rs.getLong("Allowed"),
                         rs.getLong("Blocked"),

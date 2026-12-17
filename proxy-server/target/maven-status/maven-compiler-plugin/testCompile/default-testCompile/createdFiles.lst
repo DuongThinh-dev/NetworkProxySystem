@@ -1,4 +1,5 @@
 com\networkproxy\config\DatabaseConfigTest.class
+com\networkproxy\logging\SystemDeviceInfoResolverTest.class
 com\networkproxy\handler\HttpHttpsIntegrationTest.class
 com\networkproxy\ssh\SshClientConfigTest.class
 com\networkproxy\logging\ConnectionLoggerTest.class

@@ -6,6 +6,8 @@ public record ConnectionLog(
         long id,
         LocalDateTime occurredAt,
         String clientIp,
+        String deviceName,
+        String macAddress,
         String target,
         int targetPort,
         String protocol,

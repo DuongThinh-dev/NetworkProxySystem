@@ -131,7 +131,7 @@ cd NetworkProxySystem
 ### Bước 2: Khởi động MySQL với Docker Compose
 
 ```powershell
-docker-compose up -d
+docker compose up -d
 ```
 
 Lệnh này sẽ:
@@ -139,7 +139,7 @@ Lệnh này sẽ:
 - Khởi động container `networkproxy-mysql`
 - Tạo database `NetworkProxyDB`
 - Tự động chạy scripts tạo bảng và indexes
-- Expose port 3307 (tránh conflict với MySQL local nếu có)
+- Expose port 3307 trên `127.0.0.1` (tránh conflict với MySQL local đang chạy ở cổng 3306)
 
 Kiểm tra container đang chạy:
 
@@ -150,7 +150,7 @@ docker ps
 Bạn sẽ thấy:
 ```
 CONTAINER ID   IMAGE       ... PORTS                    NAMES
-xxxxxxxxxxxxx  mysql:8.0   ... 0.0.0.0:3307->3306/tcp  networkproxy-mysql
+xxxxxxxxxxxxx  mysql:8.0   ... 127.0.0.1:3307->3306/tcp  networkproxy-mysql
 ```
 
 ### Bước 3: Chạy Admin API từ IntelliJ IDEA
@@ -236,10 +236,10 @@ curl -x http://localhost:8080 http://httpbin.org/get
 
 ### Docker Compose (Khuyến nghị)
 
-File `docker-compose.yml` đã được cấu hình sẵn:
+File `docker-compose.yml` đã được cấu hình sẵn cho máy 16 GB RAM / Docker Desktop WSL2 (~8 GB) / 20 logical CPUs:
 
 ```yaml
-version: '3.8'
+name: networkproxysystem
 
 services:
   mysql:
@@ -247,46 +247,66 @@ services:
     container_name: networkproxy-mysql
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: 123456
-      MYSQL_DATABASE: NetworkProxyDB
-      MYSQL_CHARACTER_SET_SERVER: utf8mb4
-      MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-123456}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-NetworkProxyDB}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --innodb-buffer-pool-size=256M
+      - --max-connections=80
+      - --skip-name-resolve
     ports:
-      - "3307:3306"
+      - "127.0.0.1:3307:3306"
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./database/mysql-create-tables.sql:/docker-entrypoint-initdb.d/01-create-tables.sql
-      - ./database/mysql-indexes.sql:/docker-entrypoint-initdb.d/02-indexes.sql
-    command: --default-authentication-plugin=mysql_native_password
+      - ./database/mysql-create-tables.sql:/docker-entrypoint-initdb.d/01-create-tables.sql:ro
+      - ./database/mysql-indexes.sql:/docker-entrypoint-initdb.d/02-indexes.sql:ro
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 1024M
+    # + healthcheck, logging rotation, stop_grace_period (xem file thật)
 
 volumes:
   mysql_data:
     driver: local
 ```
 
+Lưu ý:
+- `database/mysql-indexes.sql` tương thích MySQL 8.0 (không dùng `CREATE INDEX IF NOT EXISTS` vì MySQL không hỗ trợ) và chạy lại nhiều lần vẫn an toàn.
+- Nếu đã có volume dữ liệu cũ, có thể chạy lại script index thủ công:
+  ```powershell
+  Get-Content -Raw database/mysql-indexes.sql | docker exec -i networkproxy-mysql mysql -uroot -p123456
+  ```
+- Nếu nâng cấp từ bản cũ chưa có cột `DeviceName` / `MacAddress` trong `ConnectionLogs`, chạy migration (an toàn, idempotent):
+  ```powershell
+  Get-Content -Raw database/mysql-migrate-device-info.sql | docker exec -i networkproxy-mysql mysql -uroot -p123456
+  ```
+
 **Khởi động:**
 
 ```powershell
-docker-compose up -d
+docker compose up -d
 ```
 
 **Kiểm tra logs:**
 
 ```powershell
-docker-compose logs -f mysql
+docker compose logs -f mysql
 ```
 
 **Dừng:**
 
 ```powershell
-docker-compose down
+docker compose down
 ```
 
 **Reset database (xóa toàn bộ dữ liệu):**
 
 ```powershell
-docker-compose down -v
-docker-compose up -d
+docker compose down -v
+docker compose up -d
 ```
 
 ### Cài đặt thủ công (MySQL Standalone)
@@ -349,6 +369,8 @@ Dự án sử dụng 4 bảng chính:
 | LogId | BIGINT | Primary key, auto-increment |
 | OccurredAt | TIMESTAMP(3) | Thời gian kết nối |
 | ClientIp | VARCHAR(45) | IP client |
+| DeviceName | VARCHAR(128) | Tên thiết bị client (reverse DNS PTR, nullable) |
+| MacAddress | VARCHAR(32) | Địa chỉ MAC client (ARP/neighbor table, nullable) |
 | Target | VARCHAR(253) | Target đích |
 | TargetPort | INT | Port đích |
 | Protocol | VARCHAR(8) | HTTP, HTTPS, SSH |
@@ -357,6 +379,8 @@ Dự án sử dụng 4 bảng chính:
 | ReasonCode | VARCHAR(64) | Lý do (RULE_MATCHED, DEFAULT_DENY, ...) |
 | ExecutionStatus | VARCHAR(10) | CONNECTED, BLOCKED, ERROR |
 | ErrorMessage | VARCHAR(1000) | Message lỗi (nếu có) |
+
+> `proxy-server` tự phân giải `DeviceName` bằng reverse DNS (PTR) và `MacAddress` từ bảng ARP của hệ điều hành theo IP client, có cache 60 giây. Với client cùng mạng LAN/hotspot, tên thiết bị và MAC sẽ hiển thị trên trang **Clients**, **Connection Logs** và **Tổng quan**. Log cũ trước khi nâng cấp sẽ để trống (`—`). Một số điện thoại dùng MAC ngẫu nhiên (locally administered) nên MAC hiển thị có thể khác MAC phần cứng.
 
 #### 3. `AdminUsers` - Tài khoản quản trị
 
@@ -700,7 +724,8 @@ NetworkProxySystem/
 │
 ├── database/                           # MySQL scripts
 │   ├── mysql-create-tables.sql         # Create all tables
-│   └── mysql-indexes.sql               # Create indexes
+│   ├── mysql-indexes.sql               # Create indexes
+│   └── mysql-migrate-device-info.sql   # Add DeviceName / MacAddress columns to existing DB
 │
 ├── docker-compose.yml                  # MySQL container definition
 ├── .gitignore
@@ -939,6 +964,8 @@ Lấy danh sách client IPs với thống kê.
   "content": [
     {
       "clientIp": "192.168.1.100",
+      "deviceName": "iQOO-Z9",
+      "macAddress": "AA:1D:9B:ED:17:59",
       "totalRequests": 150,
       "allowCount": 140,
       "blockCount": 8,
@@ -1341,12 +1368,12 @@ docker ps
 
 Nếu không thấy `networkproxy-mysql`:
 ```powershell
-docker-compose up -d
+docker compose up -d
 ```
 
 2. Kiểm tra logs:
 ```powershell
-docker-compose logs mysql
+docker compose logs mysql
 ```
 
 3. Kiểm tra port:

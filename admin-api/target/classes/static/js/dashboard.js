@@ -255,7 +255,11 @@
                     ${logs.map((log) => `
                         <tr>
                             <td>${formatDateTime(log.occurredAt)}</td>
-                            <td class="mono">${escapeHtml(log.clientIp || "—")}</td>
+                            <td>
+                                <div class="mono"><strong>${escapeHtml(log.clientIp || "—")}</strong></div>
+                                ${log.deviceName ? `<div class="muted">${escapeHtml(log.deviceName)}</div>` : ""}
+                                ${log.macAddress ? `<div class="muted mono">${escapeHtml(log.macAddress)}</div>` : ""}
+                            </td>
                             <td class="cell-target mono" title="${escapeHtml(log.target || "")}">
                                 ${escapeHtml(log.target || "—")}${log.targetPort ? `:${log.targetPort}` : ""}
                             </td>

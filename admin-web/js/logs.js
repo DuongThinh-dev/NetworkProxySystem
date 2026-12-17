@@ -81,6 +81,8 @@
                     <tr>
                         <th>Thời gian</th>
                         <th>Client</th>
+                        <th>Thiết bị</th>
+                        <th>MAC</th>
                         <th>Target</th>
                         <th>Port</th>
                         <th>Protocol</th>
@@ -96,6 +98,8 @@
                         <tr>
                             <td>${formatDateTime(log.occurredAt)}</td>
                             <td class="mono">${escapeHtml(log.clientIp || "—")}</td>
+                            <td class="cell-target" title="${escapeHtml(log.deviceName || "")}">${escapeHtml(log.deviceName || "—")}</td>
+                            <td class="mono">${escapeHtml(log.macAddress || "—")}</td>
                             <td class="cell-target mono" title="${escapeHtml(log.target || "")}">${escapeHtml(log.target || "—")}</td>
                             <td>${escapeHtml(log.targetPort ?? "—")}</td>
                             <td>${escapeHtml(log.protocol || "—")}</td>
@@ -166,6 +170,14 @@
                                 <div class="detail-item">
                                     <div class="detail-label">Client IP</div>
                                     <div class="detail-value mono">${escapeHtml(log.clientIp || "—")}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Tên thiết bị</div>
+                                    <div class="detail-value">${escapeHtml(log.deviceName || "—")}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Địa chỉ MAC</div>
+                                    <div class="detail-value mono">${escapeHtml(log.macAddress || "—")}</div>
                                 </div>
                                 <div class="detail-item">
                                     <div class="detail-label">Target</div>

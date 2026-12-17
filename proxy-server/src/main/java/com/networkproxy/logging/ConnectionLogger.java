@@ -11,12 +11,29 @@ import java.util.Objects;
 
 public final class ConnectionLogger {
     private final ConnectionLogWriter logWriter;
+    private final DeviceInfoResolver deviceInfoResolver;
+
     public ConnectionLogger(LogRepository logRepository) {
-        this((ConnectionLogWriter) Objects.requireNonNull(
-                logRepository, "Log repository is required"));
+        this(Objects.requireNonNull(logRepository, "Log repository is required"),
+                new SystemDeviceInfoResolver());
     }
+
+    public ConnectionLogger(LogRepository logRepository,
+                            DeviceInfoResolver deviceInfoResolver) {
+        this((ConnectionLogWriter) Objects.requireNonNull(
+                        logRepository, "Log repository is required"),
+                deviceInfoResolver);
+    }
+
     public ConnectionLogger(ConnectionLogWriter logWriter) {
+        this(logWriter, DeviceInfoResolver.NOOP);
+    }
+
+    public ConnectionLogger(ConnectionLogWriter logWriter,
+                            DeviceInfoResolver deviceInfoResolver) {
         this.logWriter = Objects.requireNonNull(logWriter, "Log writer is required");
+        this.deviceInfoResolver = Objects.requireNonNull(
+                deviceInfoResolver, "Device info resolver is required");
     }
     public boolean log(
             AccessControlService.AccessRequest request,
@@ -41,11 +58,14 @@ public final class ConnectionLogger {
         Long matchedRuleId = decision.matchedRule() == null
                 ? null
                 : decision.matchedRule().id();
+        ClientDeviceInfo deviceInfo = resolveDeviceInfo(request.clientIp());
 
         try {
             ConnectionLog log = new ConnectionLog(
                     LocalDateTime.now(ZoneOffset.UTC),
                     request.clientIp(),
+                    deviceInfo.deviceName(),
+                    deviceInfo.macAddress(),
                     normalizeTarget(request.destinationHost(), request.destinationIp()),
                     request.destinationPort(),
                     request.protocol(),
@@ -65,6 +85,17 @@ public final class ConnectionLogger {
             System.err.println("ConnectionLogger: failed to create connection log"
                     + " (" + exception.getClass().getSimpleName() + ")");
             return false;
+        }
+    }
+
+    private ClientDeviceInfo resolveDeviceInfo(String clientIp) {
+        try {
+            ClientDeviceInfo info = deviceInfoResolver.resolve(clientIp);
+            return info == null ? ClientDeviceInfo.EMPTY : info;
+        } catch (RuntimeException exception) {
+            System.err.println("ConnectionLogger: failed to resolve device info"
+                    + " (" + exception.getClass().getSimpleName() + ")");
+            return ClientDeviceInfo.EMPTY;
         }
     }
 
