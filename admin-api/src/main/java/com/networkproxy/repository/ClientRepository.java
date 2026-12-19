@@ -8,7 +8,6 @@ import org.springframework.stereotype.Repository;
 
 import java.sql.Timestamp;
 import java.time.Instant;
-import java.time.ZoneOffset;
 import java.util.List;
 
 @Repository
@@ -25,11 +24,18 @@ public class ClientRepository {
         boolean hasQuery = normalizedQuery != null && !normalizedQuery.isEmpty();
         MapSqlParameterSource params = new MapSqlParameterSource();
 
-        String countSql = "SELECT COUNT(DISTINCT ClientIp) FROM ConnectionLogs";
+        String countSql = """
+                SELECT COUNT(DISTINCT c.ClientIp)
+                FROM ConnectionLogs c
+                LEFT JOIN DeviceAliases a ON a.ClientIp = c.ClientIp
+                """;
         if (hasQuery) {
-            countSql += " WHERE ClientIp LIKE :q"
-                    + " OR DeviceName LIKE :q"
-                    + " OR MacAddress LIKE :q";
+            countSql += """
+                     WHERE c.ClientIp LIKE :q
+                        OR a.DisplayName LIKE :q
+                        OR COALESCE(a.DisplayName, c.DeviceName) LIKE :q
+                        OR c.MacAddress LIKE :q
+                    """;
             params.addValue("q", "%" + normalizedQuery + "%");
         }
         Long totalValue = jdbc.queryForObject(countSql, params, Long.class);
@@ -45,13 +51,14 @@ public class ClientRepository {
                        c.Blocked,
                        c.Errors,
                        c.LastSeen,
-                       (SELECT latest.DeviceName
+                       COALESCE(a.DisplayName, (SELECT latest.DeviceName
                         FROM ConnectionLogs latest
                         WHERE latest.ClientIp = c.ClientIp
                           AND latest.DeviceName IS NOT NULL
                           AND latest.DeviceName <> ''
                         ORDER BY latest.OccurredAt DESC, latest.LogId DESC
-                        LIMIT 1) AS DeviceName,
+                        LIMIT 1)) AS DeviceName,
+                       a.DisplayName AS ManualAlias,
                        (SELECT latest.MacAddress
                         FROM ConnectionLogs latest
                         WHERE latest.ClientIp = c.ClientIp
@@ -69,15 +76,17 @@ public class ClientRepository {
                     FROM ConnectionLogs
                     GROUP BY ClientIp
                 ) c
+                LEFT JOIN DeviceAliases a ON a.ClientIp = c.ClientIp
                 """);
         if (hasQuery) {
             sql.append("""
                     WHERE c.ClientIp LIKE :q
+                       OR a.DisplayName LIKE :q
                        OR EXISTS (
                            SELECT 1
                            FROM ConnectionLogs filtered
                            WHERE filtered.ClientIp = c.ClientIp
-                             AND (filtered.DeviceName LIKE :q
+                             AND (COALESCE(a.DisplayName, filtered.DeviceName) LIKE :q
                                   OR filtered.MacAddress LIKE :q)
                        )
                     """);
@@ -89,6 +98,7 @@ public class ClientRepository {
                 new ClientSummary(
                         rs.getString("ClientIp"),
                         rs.getString("DeviceName"),
+                        rs.getString("ManualAlias"),
                         rs.getString("MacAddress"),
                         rs.getLong("TotalRequests"),
                         rs.getLong("Allowed"),
@@ -97,6 +107,17 @@ public class ClientRepository {
                         toInstant(rs.getTimestamp("LastSeen"))));
 
         return PageResponse.of(content, page, size, total);
+    }
+
+    public boolean existsClientIp(String clientIp) {
+        Long value = jdbc.queryForObject("""
+                        SELECT COUNT(*)
+                        FROM ConnectionLogs
+                        WHERE ClientIp = :clientIp
+                        """,
+                new MapSqlParameterSource("clientIp", clientIp),
+                Long.class);
+        return value != null && value > 0;
     }
 
     public long countDistinct() {
@@ -110,8 +131,6 @@ public class ClientRepository {
     }
 
     private static Instant toInstant(Timestamp timestamp) {
-        return timestamp == null
-                ? null
-                : timestamp.toLocalDateTime().toInstant(ZoneOffset.UTC);
+        return timestamp == null ? null : timestamp.toInstant();
     }
 }

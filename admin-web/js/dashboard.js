@@ -233,7 +233,7 @@
         if (!logs.length) {
             container.innerHTML = emptyState(
                 "Chưa có kết nối",
-                "Proxy sẽ ghi log khi client gửi request qua HTTP/HTTPS/SSH.",
+                "Proxy sẽ ghi log khi client gửi request qua HTTP/HTTPS.",
                 "⇄"
             );
             return;

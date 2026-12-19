@@ -11,8 +11,7 @@ public class HandlerDispatcher {
 
     public enum Protocol {
         HTTP,
-        HTTPS,
-        SSH
+        HTTPS
     }
 
     private final Map<Protocol, ProtocolHandler> handlers = new EnumMap<>(Protocol.class);

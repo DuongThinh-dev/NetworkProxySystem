@@ -5,6 +5,7 @@ import java.time.Instant;
 public record ClientSummary(
         String clientIp,
         String deviceName,
+        String manualAlias,
         String macAddress,
         long totalRequests,
         long allowed,

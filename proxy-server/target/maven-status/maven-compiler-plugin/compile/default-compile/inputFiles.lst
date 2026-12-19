@@ -9,7 +9,6 @@ E:\MangMayTinh\MangMayTinh\NetworkProxySystem\proxy-server\src\main\java\com\net
 E:\MangMayTinh\MangMayTinh\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\handler\HttpHandler.java
 E:\MangMayTinh\MangMayTinh\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\handler\HttpsHandler.java
 E:\MangMayTinh\MangMayTinh\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\handler\ProtocolHandler.java
-E:\MangMayTinh\MangMayTinh\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\handler\SshHandler.java
 E:\MangMayTinh\MangMayTinh\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\https\ConnectRequest.java
 E:\MangMayTinh\MangMayTinh\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\https\ConnectRequestParser.java
 E:\MangMayTinh\MangMayTinh\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\https\HttpsConnectionConfig.java
@@ -21,6 +20,7 @@ E:\MangMayTinh\MangMayTinh\NetworkProxySystem\proxy-server\src\main\java\com\net
 E:\MangMayTinh\MangMayTinh\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\logging\ConnectionLogWriter.java
 E:\MangMayTinh\MangMayTinh\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\logging\DeviceInfoResolver.java
 E:\MangMayTinh\MangMayTinh\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\logging\SystemDeviceInfoResolver.java
+E:\MangMayTinh\MangMayTinh\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\logging\UserAgentDeviceName.java
 E:\MangMayTinh\MangMayTinh\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\network\DataRelay.java
 E:\MangMayTinh\MangMayTinh\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\network\SocketManager.java
 E:\MangMayTinh\MangMayTinh\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\ProxyApplication.java
@@ -30,11 +30,3 @@ E:\MangMayTinh\MangMayTinh\NetworkProxySystem\proxy-server\src\main\java\com\net
 E:\MangMayTinh\MangMayTinh\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\security\AccessControlService.java
 E:\MangMayTinh\MangMayTinh\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\security\AccessRule.java
 E:\MangMayTinh\MangMayTinh\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\security\RuleManager.java
-E:\MangMayTinh\MangMayTinh\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\ssh\SshAuthenticationException.java
-E:\MangMayTinh\MangMayTinh\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\ssh\SshAuthenticationProvider.java
-E:\MangMayTinh\MangMayTinh\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\ssh\SshClientConfig.java
-E:\MangMayTinh\MangMayTinh\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\ssh\SshConnection.java
-E:\MangMayTinh\MangMayTinh\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\ssh\SshConnectionManager.java
-E:\MangMayTinh\MangMayTinh\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\ssh\SshException.java
-E:\MangMayTinh\MangMayTinh\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\ssh\SshHostKeyVerificationException.java
-E:\MangMayTinh\MangMayTinh\NetworkProxySystem\proxy-server\src\main\java\com\networkproxy\ssh\SshSessionManager.java

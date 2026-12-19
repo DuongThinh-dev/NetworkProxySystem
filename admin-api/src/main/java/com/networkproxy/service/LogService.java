@@ -10,11 +10,14 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.Locale;
 
 @Service
 public class LogService {
 
+    private static final ZoneId DISPLAY_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
     private final LogRepository logRepository;
 
     public LogService(LogRepository logRepository) {
@@ -36,10 +39,16 @@ public class LogService {
         String normalizedDecision = normalizeDecision(decision);
         String normalizedStatus = normalizeStatus(executionStatus);
 
-        LocalDateTime fromTime = from == null ? null : from.atStartOfDay();
+        LocalDateTime fromTime = from == null
+                ? null
+                : from.atStartOfDay(DISPLAY_ZONE)
+                        .withZoneSameInstant(ZoneOffset.UTC)
+                        .toLocalDateTime();
         LocalDateTime toTime = to == null
                 ? null
-                : to.plusDays(1).atStartOfDay();
+                : to.plusDays(1).atStartOfDay(DISPLAY_ZONE)
+                        .withZoneSameInstant(ZoneOffset.UTC)
+                        .toLocalDateTime();
         if (fromTime != null && toTime != null && !fromTime.isBefore(toTime)) {
             throw new ApiException(HttpStatus.BAD_REQUEST,
                     "Khoảng thời gian không hợp lệ");
@@ -77,9 +86,7 @@ public class LogService {
         if (normalized == null) {
             return null;
         }
-        if (!normalized.equals("HTTP")
-                && !normalized.equals("HTTPS")
-                && !normalized.equals("SSH")) {
+        if (!normalized.equals("HTTP") && !normalized.equals("HTTPS")) {
             throw new ApiException(HttpStatus.BAD_REQUEST,
                     "Protocol không hợp lệ");
         }

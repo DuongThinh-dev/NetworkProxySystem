@@ -18,8 +18,8 @@ public record RuleRequest(
         @Max(value = 65535, message = "Port phải từ 1 đến 65535")
         Integer targetPort,
 
-        @Pattern(regexp = "(?i)HTTP|HTTPS|SSH",
-                message = "Protocol phải là HTTP, HTTPS hoặc SSH")
+        @Pattern(regexp = "(?i)HTTP|HTTPS",
+                message = "Protocol phải là HTTP hoặc HTTPS")
         String protocol,
 
         @NotNull(message = "Action không được để trống")

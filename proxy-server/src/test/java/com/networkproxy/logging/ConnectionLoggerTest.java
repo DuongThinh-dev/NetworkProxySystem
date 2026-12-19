@@ -131,6 +131,47 @@ class ConnectionLoggerTest {
     }
 
     @Test
+    void fallsBackToUserAgentDeviceNameAndRemembersItPerClientIp() {
+        java.util.List<ConnectionLog> captured = new java.util.ArrayList<>();
+        ConnectionLogger logger = new ConnectionLogger(
+                captured::add,
+                ip -> ClientDeviceInfo.EMPTY);
+        AccessControlService.AccessDecision decision =
+                new AccessControlService.AccessDecision(
+                        AccessRule.Action.ALLOW,
+                        AccessControlService.RULE_MATCH,
+                        rule(104, AccessRule.Action.ALLOW));
+
+        assertTrue(logger.log(
+                REQUEST, decision, ConnectionLog.ExecutionStatus.CONNECTED,
+                null, "V2405A"));
+        assertEquals("V2405A", captured.get(0).deviceName());
+
+        assertTrue(logger.log(
+                REQUEST, decision, ConnectionLog.ExecutionStatus.CONNECTED,
+                null, null));
+        assertEquals("V2405A", captured.get(1).deviceName());
+    }
+
+    @Test
+    void resolvedDeviceNameTakesPrecedenceOverUserAgentHint() {
+        AtomicReference<ConnectionLog> captured = new AtomicReference<>();
+        ConnectionLogger logger = new ConnectionLogger(
+                log -> captured.set(log),
+                ip -> new ClientDeviceInfo("iQOO-Z9", null));
+        AccessControlService.AccessDecision decision =
+                new AccessControlService.AccessDecision(
+                        AccessRule.Action.ALLOW,
+                        AccessControlService.RULE_MATCH,
+                        rule(105, AccessRule.Action.ALLOW));
+
+        assertTrue(logger.log(
+                REQUEST, decision, ConnectionLog.ExecutionStatus.CONNECTED,
+                null, "V2405A"));
+        assertEquals("iQOO-Z9", captured.get().deviceName());
+    }
+
+    @Test
     void supportsMissingDestinationIp() {
         AtomicReference<ConnectionLog> captured = new AtomicReference<>();
         ConnectionLogger logger = new ConnectionLogger(log -> captured.set(log));
@@ -159,105 +200,6 @@ class ConnectionLoggerTest {
                         null);
 
         assertFalse(logger.log(REQUEST, decision));
-        assertEquals(AccessRule.Action.ALLOW, decision.action());
-        assertEquals(AccessControlService.RULE_MATCH, decision.reason());
-    }
-
-    @Test
-    void logsSshConnectedWithMatchedRule() {
-        AtomicReference<ConnectionLog> captured = new AtomicReference<>();
-        ConnectionLogger logger = new ConnectionLogger(log -> captured.set(log));
-        AccessControlService.AccessRequest request =
-                new AccessControlService.AccessRequest(
-                        "10.0.0.5", "example.com", null, 22, "SSH");
-        AccessRule rule = rule(104, AccessRule.Action.ALLOW);
-        AccessControlService.AccessDecision decision =
-                new AccessControlService.AccessDecision(
-                        AccessRule.Action.ALLOW,
-                        AccessControlService.RULE_MATCH,
-                        rule);
-
-        assertTrue(logger.log(request, decision));
-
-        ConnectionLog log = captured.get();
-        assertEquals("10.0.0.5", log.clientIp());
-        assertEquals("example.com", log.target());
-        assertEquals(22, log.targetPort());
-        assertEquals("SSH", log.protocol());
-        assertEquals(AccessRule.Action.ALLOW, log.decision());
-        assertEquals(104L, log.matchedRuleId());
-        assertEquals(ConnectionLog.ExecutionStatus.CONNECTED, log.executionStatus());
-    }
-
-    @Test
-    void logsSshBlockedWithoutMatchedRule() {
-        AtomicReference<ConnectionLog> captured = new AtomicReference<>();
-        ConnectionLogger logger = new ConnectionLogger(log -> captured.set(log));
-        AccessControlService.AccessRequest request =
-                new AccessControlService.AccessRequest(
-                        "10.0.0.5", "example.com", null, 22, "SSH");
-        AccessControlService.AccessDecision decision =
-                new AccessControlService.AccessDecision(
-                        AccessRule.Action.BLOCK,
-                        AccessControlService.DEFAULT_DENY,
-                        null);
-
-        assertTrue(logger.log(request, decision));
-
-        ConnectionLog log = captured.get();
-        assertEquals("SSH", log.protocol());
-        assertEquals(22, log.targetPort());
-        assertEquals(AccessRule.Action.BLOCK, log.decision());
-        assertEquals(ConnectionLog.ExecutionStatus.BLOCKED, log.executionStatus());
-        assertEquals(AccessControlService.DEFAULT_DENY, log.reasonCode());
-        assertNull(log.matchedRuleId());
-    }
-
-    @Test
-    void logsSshConnectionErrorAndTimeout() {
-        AtomicReference<ConnectionLog> captured = new AtomicReference<>();
-        ConnectionLogger logger = new ConnectionLogger(log -> captured.set(log));
-        AccessControlService.AccessRequest request =
-                new AccessControlService.AccessRequest(
-                        "10.0.0.5", "example.com", null, 22, "SSH");
-        AccessControlService.AccessDecision decision =
-                new AccessControlService.AccessDecision(
-                        AccessRule.Action.ALLOW,
-                        AccessControlService.RULE_MATCH,
-                        rule(105, AccessRule.Action.ALLOW));
-
-        assertTrue(logger.log(
-                request,
-                decision,
-                ConnectionLog.ExecutionStatus.ERROR,
-                "SSH gateway timeout"));
-
-        ConnectionLog log = captured.get();
-        assertEquals("SSH", log.protocol());
-        assertEquals(ConnectionLog.ExecutionStatus.ERROR, log.executionStatus());
-        assertEquals("SSH gateway timeout", log.errorMessage());
-        assertEquals(105L, log.matchedRuleId());
-    }
-
-    @Test
-    void sshLoggingFailureDoesNotChangeDecision() {
-        ConnectionLogger logger = new ConnectionLogger(log -> {
-            throw new SQLException("database unavailable", "08001");
-        });
-        AccessControlService.AccessRequest request =
-                new AccessControlService.AccessRequest(
-                        "10.0.0.5", "example.com", null, 22, "SSH");
-        AccessControlService.AccessDecision decision =
-                new AccessControlService.AccessDecision(
-                        AccessRule.Action.ALLOW,
-                        AccessControlService.RULE_MATCH,
-                        rule(106, AccessRule.Action.ALLOW));
-
-        assertFalse(logger.log(
-                request,
-                decision,
-                ConnectionLog.ExecutionStatus.CONNECTED,
-                null));
         assertEquals(AccessRule.Action.ALLOW, decision.action());
         assertEquals(AccessControlService.RULE_MATCH, decision.reason());
     }

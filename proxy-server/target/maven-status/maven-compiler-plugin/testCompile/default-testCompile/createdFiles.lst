@@ -1,7 +1,7 @@
 com\networkproxy\config\DatabaseConfigTest.class
 com\networkproxy\logging\SystemDeviceInfoResolverTest.class
+com\networkproxy\logging\UserAgentDeviceNameTest.class
 com\networkproxy\handler\HttpHttpsIntegrationTest.class
-com\networkproxy\ssh\SshClientConfigTest.class
 com\networkproxy\logging\ConnectionLoggerTest.class
 com\networkproxy\https\ConnectRequestParserTest.class
 com\networkproxy\security\RuleManagerTest.class

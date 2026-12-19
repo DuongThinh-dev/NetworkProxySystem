@@ -10,18 +10,24 @@ import org.springframework.stereotype.Repository;
 
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 
 @Repository
 public class LogRepository {
 
-    private static final String SELECT = """
-            SELECT LogId, OccurredAt, ClientIp, DeviceName, MacAddress, Target,
-                   TargetPort, Protocol, Decision, MatchedRuleId, ReasonCode,
-                   ExecutionStatus, ErrorMessage
-            FROM ConnectionLogs
+    private static final String FROM = """
+            FROM ConnectionLogs l
+            LEFT JOIN DeviceAliases a ON a.ClientIp = l.ClientIp
             """;
+
+    private static final String SELECT = """
+            SELECT l.LogId, l.OccurredAt, l.ClientIp,
+                   COALESCE(a.DisplayName, l.DeviceName) AS DeviceName,
+                   l.MacAddress, l.Target, l.TargetPort, l.Protocol, l.Decision,
+                   l.MatchedRuleId, l.ReasonCode, l.ExecutionStatus, l.ErrorMessage
+            """ + FROM;
 
     private static final RowMapper<ConnectionLog> MAPPER = (rs, rowNum) ->
             new ConnectionLog(
@@ -58,15 +64,15 @@ public class LogRepository {
     ) {
         QueryFilter filter = buildFilter(clientIp, target, protocol, decision,
                 executionStatus, from, to);
-        long total = count("SELECT COUNT(*) FROM ConnectionLogs"
-                + filter.where(), filter.params());
+        long total = count("SELECT COUNT(*) " + FROM + filter.where(),
+                filter.params());
 
         MapSqlParameterSource params = filter.params()
                 .addValue("offset", page * size)
                 .addValue("size", size);
         List<ConnectionLog> content = jdbc.query(
                 SELECT + filter.where()
-                        + " ORDER BY OccurredAt DESC, LogId DESC"
+                        + " ORDER BY l.OccurredAt DESC, l.LogId DESC"
                         + " LIMIT :size OFFSET :offset",
                 params,
                 MAPPER);
@@ -75,7 +81,7 @@ public class LogRepository {
 
     public Optional<ConnectionLog> findById(long id) {
         return jdbc.query(
-                        SELECT + " WHERE LogId = :id",
+                        SELECT + " WHERE l.LogId = :id",
                         new MapSqlParameterSource("id", id),
                         MAPPER)
                 .stream()
@@ -99,7 +105,7 @@ public class LogRepository {
 
     public long countSince(LocalDateTime since) {
         return count("SELECT COUNT(*) FROM ConnectionLogs WHERE OccurredAt >= :since",
-                new MapSqlParameterSource("since", Timestamp.valueOf(since)));
+                new MapSqlParameterSource("since", toTimestamp(since)));
     }
 
     public long countDistinctClients() {
@@ -126,7 +132,7 @@ public class LogRepository {
 
     public List<ConnectionLog> recent(int limit) {
         return jdbc.query(
-                SELECT + " ORDER BY OccurredAt DESC, LogId DESC"
+                SELECT + " ORDER BY l.OccurredAt DESC, l.LogId DESC"
                         + " LIMIT :limit",
                 new MapSqlParameterSource("limit", limit),
                 MAPPER);
@@ -145,34 +151,34 @@ public class LogRepository {
         MapSqlParameterSource params = new MapSqlParameterSource();
 
         if (clientIp != null && !clientIp.isBlank()) {
-            where.append(" AND (ClientIp LIKE :clientIp"
-                    + " OR DeviceName LIKE :clientIp"
-                    + " OR MacAddress LIKE :clientIp)");
+            where.append(" AND (l.ClientIp LIKE :clientIp"
+                    + " OR COALESCE(a.DisplayName, l.DeviceName) LIKE :clientIp"
+                    + " OR l.MacAddress LIKE :clientIp)");
             params.addValue("clientIp", "%" + clientIp.trim() + "%");
         }
         if (target != null && !target.isBlank()) {
-            where.append(" AND Target LIKE :target");
+            where.append(" AND l.Target LIKE :target");
             params.addValue("target", "%" + target.trim() + "%");
         }
         if (protocol != null) {
-            where.append(" AND Protocol = :protocol");
+            where.append(" AND l.Protocol = :protocol");
             params.addValue("protocol", protocol);
         }
         if (decision != null) {
-            where.append(" AND Decision = :decision");
+            where.append(" AND l.Decision = :decision");
             params.addValue("decision", decision);
         }
         if (executionStatus != null) {
-            where.append(" AND ExecutionStatus = :executionStatus");
+            where.append(" AND l.ExecutionStatus = :executionStatus");
             params.addValue("executionStatus", executionStatus);
         }
         if (from != null) {
-            where.append(" AND OccurredAt >= :from");
-            params.addValue("from", Timestamp.valueOf(from));
+            where.append(" AND l.OccurredAt >= :from");
+            params.addValue("from", toTimestamp(from));
         }
         if (to != null) {
-            where.append(" AND OccurredAt < :to");
-            params.addValue("to", Timestamp.valueOf(to));
+            where.append(" AND l.OccurredAt < :to");
+            params.addValue("to", toTimestamp(to));
         }
         return new QueryFilter(where.toString(), params);
     }
@@ -189,7 +195,15 @@ public class LogRepository {
     }
 
     private static LocalDateTime toLocalDateTime(Timestamp timestamp) {
-        return timestamp == null ? null : timestamp.toLocalDateTime();
+        return timestamp == null
+                ? null
+                : LocalDateTime.ofInstant(timestamp.toInstant(), ZoneOffset.UTC);
+    }
+
+    private static Timestamp toTimestamp(LocalDateTime value) {
+        return value == null
+                ? null
+                : Timestamp.from(value.toInstant(ZoneOffset.UTC));
     }
 
     private record QueryFilter(String where, MapSqlParameterSource params) {

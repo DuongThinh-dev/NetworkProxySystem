@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 import java.sql.Timestamp;
 import java.sql.Types;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 
 @Repository
@@ -101,6 +102,8 @@ public class AuditLogRepository {
     }
 
     private static LocalDateTime toLocalDateTime(Timestamp timestamp) {
-        return timestamp == null ? null : timestamp.toLocalDateTime();
+        return timestamp == null
+                ? null
+                : LocalDateTime.ofInstant(timestamp.toInstant(), ZoneOffset.UTC);
     }
 }

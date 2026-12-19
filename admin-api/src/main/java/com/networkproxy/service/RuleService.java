@@ -163,11 +163,9 @@ public class RuleService {
             return null;
         }
         String normalized = trimmed.toUpperCase(Locale.ROOT);
-        if (!normalized.equals("HTTP")
-                && !normalized.equals("HTTPS")
-                && !normalized.equals("SSH")) {
+        if (!normalized.equals("HTTP") && !normalized.equals("HTTPS")) {
             throw new ApiException(HttpStatus.BAD_REQUEST,
-                    "Protocol phải là HTTP, HTTPS hoặc SSH");
+                    "Protocol phải là HTTP hoặc HTTPS");
         }
         return normalized;
     }

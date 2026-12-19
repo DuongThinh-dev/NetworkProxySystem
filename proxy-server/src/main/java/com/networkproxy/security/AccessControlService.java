@@ -140,8 +140,7 @@ public final class AccessControlService {
         private static String normalizeProtocol(String value) {
             String normalized = normalizeRequired(value, "Protocol")
                     .toUpperCase(Locale.ROOT);
-            if (!normalized.equals("HTTP") && !normalized.equals("HTTPS")
-                    && !normalized.equals("SSH")) {
+            if (!normalized.equals("HTTP") && !normalized.equals("HTTPS")) {
                 throw new IllegalArgumentException("Unsupported protocol: " + normalized);
             }
             return normalized;

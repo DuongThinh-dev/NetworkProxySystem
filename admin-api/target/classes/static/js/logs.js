@@ -214,6 +214,7 @@
                             <div class="detail-value mono">${escapeHtml(log.errorMessage || "—")}</div>
                         </div>
                         <div class="modal-footer">
+                            ${log.clientIp ? `<a class="btn btn-secondary" href="clients.html?q=${encodeURIComponent(log.clientIp)}">Đặt tên thiết bị</a>` : ""}
                             <button class="btn btn-secondary" type="button" data-close>Đóng</button>
                         </div>
                     </div>

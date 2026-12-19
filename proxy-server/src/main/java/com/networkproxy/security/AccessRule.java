@@ -24,7 +24,7 @@ public record AccessRule(
             throw new IllegalArgumentException("Target exceeds 253 characters");
         }
         if (protocol != null && !protocol.equals("HTTP")
-                && !protocol.equals("HTTPS") && !protocol.equals("SSH")) {
+                && !protocol.equals("HTTPS")) {
             throw new IllegalArgumentException("Unsupported protocol: " + protocol);
         }
         if (action == null) {

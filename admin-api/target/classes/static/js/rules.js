@@ -226,7 +226,6 @@
                                     <option value="">Mọi protocol</option>
                                     <option value="HTTP">HTTP</option>
                                     <option value="HTTPS">HTTPS</option>
-                                    <option value="SSH">SSH</option>
                                 </select>
                             </label>
                             <label class="field">

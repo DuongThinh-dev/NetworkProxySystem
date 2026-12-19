@@ -6,6 +6,7 @@ import com.networkproxy.https.HttpsException;
 import com.networkproxy.https.HttpsTunnelManager;
 import com.networkproxy.logging.ConnectionLog;
 import com.networkproxy.logging.ConnectionLogger;
+import com.networkproxy.logging.UserAgentDeviceName;
 import com.networkproxy.security.AccessControlService;
 import com.networkproxy.security.AccessRule;
 
@@ -68,6 +69,7 @@ public class HttpsHandler implements ProtocolHandler {
             }
             String headerBlock =
                     new String(headerBytes, StandardCharsets.ISO_8859_1);
+            String deviceNameHint = UserAgentDeviceName.fromHeaderBlock(headerBlock);
             String[] lines = headerBlock.split("\r\n", -1);
             if (lines.length == 0 || lines[0].isBlank()) {
                 throw new HttpsException(400, "Invalid CONNECT request");
@@ -93,7 +95,8 @@ public class HttpsHandler implements ProtocolHandler {
                                 accessRequest,
                                 decision,
                                 ConnectionLog.ExecutionStatus.BLOCKED,
-                                null);
+                                null,
+                                deviceNameHint);
                     }
                     sendError(output, 403, "Forbidden");
                     return;
@@ -106,12 +109,12 @@ public class HttpsHandler implements ProtocolHandler {
                 System.out.println("[HTTPS] Connected to upstream successfully");
             } catch (HttpsException e) {
                 System.err.println("[HTTPS] HttpsException: " + e.getMessage());
-                logError(accessRequest, decision, "HTTPS tunnel setup failed");
+                logError(accessRequest, decision, "HTTPS tunnel setup failed", deviceNameHint);
                 throw e;
             } catch (IOException e) {
                 System.err.println("[HTTPS] IOException: " + e.getMessage());
                 e.printStackTrace();
-                logError(accessRequest, decision, "HTTPS tunnel setup failed");
+                logError(accessRequest, decision, "HTTPS tunnel setup failed", deviceNameHint);
                 sendError(output, 502, "Unable to connect to destination");
                 return;
             }
@@ -123,7 +126,8 @@ public class HttpsHandler implements ProtocolHandler {
                             accessRequest,
                             decision,
                             ConnectionLog.ExecutionStatus.CONNECTED,
-                            null);
+                            null,
+                            deviceNameHint);
                 }
                 System.out.println("[HTTPS] Starting relay...");
                 try {
@@ -182,14 +186,16 @@ public class HttpsHandler implements ProtocolHandler {
     private void logError(
             AccessControlService.AccessRequest request,
             AccessControlService.AccessDecision decision,
-            String errorMessage
+            String errorMessage,
+            String deviceNameHint
     ) {
         if (connectionLogger != null && request != null && decision != null) {
             connectionLogger.log(
                     request,
                     decision,
                     ConnectionLog.ExecutionStatus.ERROR,
-                    errorMessage);
+                    errorMessage,
+                    deviceNameHint);
         }
     }
 

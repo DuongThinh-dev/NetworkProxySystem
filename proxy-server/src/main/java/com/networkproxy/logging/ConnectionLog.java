@@ -31,8 +31,7 @@ public record ConnectionLog(
             throw new IllegalArgumentException("Target port must be between 1 and 65535");
         }
         protocol = protocol == null ? null : protocol.trim().toUpperCase(Locale.ROOT);
-        if (!"HTTP".equals(protocol) && !"HTTPS".equals(protocol)
-                && !"SSH".equals(protocol)) {
+        if (!"HTTP".equals(protocol) && !"HTTPS".equals(protocol)) {
             throw new IllegalArgumentException("Unsupported protocol: " + protocol);
         }
         if (clientIp.length() > 45 || target.length() > 253

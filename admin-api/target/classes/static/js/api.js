@@ -86,7 +86,8 @@ function formatDateTime(value) {
     }
     return new Intl.DateTimeFormat("vi-VN", {
         dateStyle: "short",
-        timeStyle: "medium"
+        timeStyle: "medium",
+        timeZone: "Asia/Ho_Chi_Minh"
     }).format(date);
 }
 
@@ -98,7 +99,10 @@ function formatDate(value) {
     if (Number.isNaN(date.getTime())) {
         return "—";
     }
-    return new Intl.DateTimeFormat("vi-VN", { dateStyle: "short" }).format(date);
+    return new Intl.DateTimeFormat("vi-VN", {
+        dateStyle: "short",
+        timeZone: "Asia/Ho_Chi_Minh"
+    }).format(date);
 }
 
 function formatPercent(value, total) {

@@ -19,6 +19,7 @@ E:\MangMayTinh\MangMayTinh\NetworkProxySystem\admin-api\src\main\java\com\networ
 E:\MangMayTinh\MangMayTinh\NetworkProxySystem\admin-api\src\main\java\com\networkproxy\dto\ChangePasswordRequest.java
 E:\MangMayTinh\MangMayTinh\NetworkProxySystem\admin-api\src\main\java\com\networkproxy\dto\ClientSummary.java
 E:\MangMayTinh\MangMayTinh\NetworkProxySystem\admin-api\src\main\java\com\networkproxy\dto\DashboardSummary.java
+E:\MangMayTinh\MangMayTinh\NetworkProxySystem\admin-api\src\main\java\com\networkproxy\dto\DeviceAliasRequest.java
 E:\MangMayTinh\MangMayTinh\NetworkProxySystem\admin-api\src\main\java\com\networkproxy\dto\LoginRequest.java
 E:\MangMayTinh\MangMayTinh\NetworkProxySystem\admin-api\src\main\java\com\networkproxy\dto\LogResponse.java
 E:\MangMayTinh\MangMayTinh\NetworkProxySystem\admin-api\src\main\java\com\networkproxy\dto\PageResponse.java
@@ -37,6 +38,7 @@ E:\MangMayTinh\MangMayTinh\NetworkProxySystem\admin-api\src\main\java\com\networ
 E:\MangMayTinh\MangMayTinh\NetworkProxySystem\admin-api\src\main\java\com\networkproxy\repository\AdminUserRepository.java
 E:\MangMayTinh\MangMayTinh\NetworkProxySystem\admin-api\src\main\java\com\networkproxy\repository\AuditLogRepository.java
 E:\MangMayTinh\MangMayTinh\NetworkProxySystem\admin-api\src\main\java\com\networkproxy\repository\ClientRepository.java
+E:\MangMayTinh\MangMayTinh\NetworkProxySystem\admin-api\src\main\java\com\networkproxy\repository\DeviceAliasRepository.java
 E:\MangMayTinh\MangMayTinh\NetworkProxySystem\admin-api\src\main\java\com\networkproxy\repository\LogRepository.java
 E:\MangMayTinh\MangMayTinh\NetworkProxySystem\admin-api\src\main\java\com\networkproxy\repository\RuleRepository.java
 E:\MangMayTinh\MangMayTinh\NetworkProxySystem\admin-api\src\main\java\com\networkproxy\service\AuditService.java

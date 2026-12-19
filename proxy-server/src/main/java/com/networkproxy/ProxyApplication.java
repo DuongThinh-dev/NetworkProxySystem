@@ -129,13 +129,7 @@ public class ProxyApplication {
                 Boolean.parseBoolean(properties.getProperty("https.enabled", "true")),
                 Boolean.parseBoolean(properties.getProperty(
                         "https.allow-private-destinations", "false")),
-                integer(properties, "https.tunnel-timeout", 60000),
-                Boolean.parseBoolean(properties.getProperty("ssh.enabled", "true")),
-                integer(properties, "ssh.default-port", 22),
-                integer(properties, "ssh.connect-timeout", 10000),
-                Path.of(expandHome(properties.getProperty(
-                        "ssh.known-hosts-path",
-                        "${user.home}/.ssh/known_hosts"))));
+                integer(properties, "https.tunnel-timeout", 60000));
     }
 
     private static int integer(Properties properties, String key, int fallback) {

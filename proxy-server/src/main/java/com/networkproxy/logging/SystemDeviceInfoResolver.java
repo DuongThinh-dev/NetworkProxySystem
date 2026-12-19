@@ -1,7 +1,10 @@
 package com.networkproxy.logging;
 
 import java.io.IOException;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
 import java.net.InetAddress;
+import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -26,6 +29,7 @@ public final class SystemDeviceInfoResolver implements DeviceInfoResolver {
     private static final long DEFAULT_CACHE_TTL_MILLIS = 60_000L;
     private static final long DEFAULT_DNS_TIMEOUT_MILLIS = 1_500L;
     private static final long DEFAULT_ARP_TIMEOUT_MILLIS = 800L;
+    private static final long DEFAULT_NETBIOS_TIMEOUT_MILLIS = 700L;
     private static final int MAX_CACHE_ENTRIES = 256;
 
     private static final boolean WINDOWS = System.getProperty("os.name", "")
@@ -39,24 +43,36 @@ public final class SystemDeviceInfoResolver implements DeviceInfoResolver {
     });
     private static final Pattern MAC_PATTERN = Pattern.compile(
             "(?i)(?<![0-9a-f])(?:[0-9a-f]{2}[-:]){5}[0-9a-f]{2}(?![0-9a-f])");
+    private static final byte[] NETBIOS_STATUS_QUERY = buildNetBiosStatusQuery();
 
     private final ConcurrentMap<String, CachedInfo> cache = new ConcurrentHashMap<>();
     private final long cacheTtlMillis;
     private final long dnsTimeoutMillis;
     private final long arpTimeoutMillis;
+    private final long netbiosTimeoutMillis;
 
     public SystemDeviceInfoResolver() {
         this(DEFAULT_CACHE_TTL_MILLIS,
                 DEFAULT_DNS_TIMEOUT_MILLIS,
-                DEFAULT_ARP_TIMEOUT_MILLIS);
+                DEFAULT_ARP_TIMEOUT_MILLIS,
+                DEFAULT_NETBIOS_TIMEOUT_MILLIS);
     }
 
     SystemDeviceInfoResolver(long cacheTtlMillis,
                              long dnsTimeoutMillis,
                              long arpTimeoutMillis) {
+        this(cacheTtlMillis, dnsTimeoutMillis, arpTimeoutMillis,
+                DEFAULT_NETBIOS_TIMEOUT_MILLIS);
+    }
+
+    SystemDeviceInfoResolver(long cacheTtlMillis,
+                             long dnsTimeoutMillis,
+                             long arpTimeoutMillis,
+                             long netbiosTimeoutMillis) {
         this.cacheTtlMillis = cacheTtlMillis;
         this.dnsTimeoutMillis = dnsTimeoutMillis;
         this.arpTimeoutMillis = arpTimeoutMillis;
+        this.netbiosTimeoutMillis = netbiosTimeoutMillis;
     }
 
     @Override
@@ -140,6 +156,10 @@ public final class SystemDeviceInfoResolver implements DeviceInfoResolver {
         if (nslookup.hostname() != null) {
             return nslookup.hostname();
         }
+        String netbiosName = lookupNetBiosName(ip);
+        if (netbiosName != null) {
+            return netbiosName;
+        }
         if (nslookup.commandCompleted()) {
             // nslookup queried the OS-configured DNS server and found no PTR
             // record; avoid waiting for InetAddress fallback timeouts.
@@ -158,6 +178,134 @@ public final class SystemDeviceInfoResolver implements DeviceInfoResolver {
         } catch (ExecutionException | RuntimeException exception) {
             return null;
         }
+    }
+
+    private String lookupNetBiosName(String ip) {
+        if (ip.indexOf(':') >= 0) {
+            return null;
+        }
+        try (DatagramSocket socket = new DatagramSocket()) {
+            int timeout = (int) Math.min(Integer.MAX_VALUE,
+                    Math.max(1L, netbiosTimeoutMillis));
+            socket.setSoTimeout(timeout);
+            socket.connect(InetAddress.getByName(ip), 137);
+            socket.send(new DatagramPacket(
+                    NETBIOS_STATUS_QUERY, NETBIOS_STATUS_QUERY.length));
+            byte[] buffer = new byte[1024];
+            DatagramPacket response = new DatagramPacket(buffer, buffer.length);
+            socket.receive(response);
+            return parseNetBiosResponse(ip, buffer, response.getLength());
+        } catch (SocketTimeoutException exception) {
+            return null;
+        } catch (IOException | RuntimeException exception) {
+            return null;
+        }
+    }
+
+    private static byte[] buildNetBiosStatusQuery() {
+        byte[] query = new byte[50];
+        query[5] = 1; // QDCOUNT = 1
+        query[12] = 0x20; // 32-byte NetBIOS name
+        query[13] = 0x43; // '*' high nibble
+        query[14] = 0x4B; // '*' low nibble
+        for (int i = 15; i < 45; i++) {
+            query[i] = 0x41; // second byte of each encoded padding nibble
+        }
+        query[46] = 0x00;
+        query[47] = 0x21; // NBSTAT
+        query[49] = 0x01; // IN
+        return query;
+    }
+
+    static String parseNetBiosResponse(String ip, byte[] data, int length) {
+        if (ip == null || data == null || length < 12 || length > data.length) {
+            return null;
+        }
+        String trimmedIp = ip.trim();
+        if (trimmedIp.isEmpty()) {
+            return null;
+        }
+        int questionCount = readUnsignedShort(data, 4);
+        int answerCount = readUnsignedShort(data, 6);
+        int authorityCount = readUnsignedShort(data, 8);
+        int additionalCount = readUnsignedShort(data, 10);
+        int offset = 12;
+        for (int i = 0; i < questionCount; i++) {
+            offset = skipDnsName(data, length, offset);
+            if (offset < 0 || offset + 4 > length) {
+                return null;
+            }
+            offset += 4;
+        }
+        int recordCount = answerCount + authorityCount + additionalCount;
+        for (int i = 0; i < recordCount; i++) {
+            offset = skipDnsName(data, length, offset);
+            if (offset < 0 || offset + 10 > length) {
+                return null;
+            }
+            int type = readUnsignedShort(data, offset);
+            int dataLength = readUnsignedShort(data, offset + 8);
+            offset += 10;
+            if (offset + dataLength > length) {
+                return null;
+            }
+            if (type == 0x0021 && dataLength >= 1) {
+                String hostname = parseNetBiosNameTable(
+                        trimmedIp, data, offset, dataLength);
+                if (hostname != null) {
+                    return hostname;
+                }
+            }
+            offset += dataLength;
+        }
+        return null;
+    }
+
+    private static String parseNetBiosNameTable(
+            String ip, byte[] data, int offset, int length) {
+        int nameCount = data[offset] & 0xFF;
+        int position = offset + 1;
+        int end = offset + length;
+        for (int i = 0; i < nameCount && position + 18 <= end; i++) {
+            String rawName = new String(
+                    data, position, 15, StandardCharsets.US_ASCII);
+            int suffix = data[position + 15] & 0xFF;
+            int flags = readUnsignedShort(data, position + 16);
+            position += 18;
+            if (suffix != 0 || (flags & 0x8000) != 0) {
+                continue;
+            }
+            String hostname = cleanHostname(rawName.trim(), ip);
+            if (hostname != null
+                    && !hostname.startsWith("*")
+                    && !hostname.equalsIgnoreCase("__MSBROWSE__")) {
+                return hostname;
+            }
+        }
+        return null;
+    }
+
+    private static int skipDnsName(byte[] data, int length, int offset) {
+        int position = offset;
+        while (position < length) {
+            int labelLength = data[position] & 0xFF;
+            if (labelLength == 0) {
+                return position + 1;
+            }
+            if ((labelLength & 0xC0) == 0xC0) {
+                return position + 2 <= length ? position + 2 : -1;
+            }
+            if ((labelLength & 0xC0) != 0
+                    || position + 1 + labelLength > length) {
+                return -1;
+            }
+            position += 1 + labelLength;
+        }
+        return -1;
+    }
+
+    private static int readUnsignedShort(byte[] data, int offset) {
+        return ((data[offset] & 0xFF) << 8) | (data[offset + 1] & 0xFF);
     }
 
     private NslookupResult lookupHostNameWithNslookup(String ip) {

@@ -84,11 +84,52 @@ class SystemDeviceInfoResolverTest {
     }
 
     @Test
+    void parsesNetBiosNodeStatusResponseAndSkipsGroupNames() {
+        byte[] response = new byte[12 + 2 + 10 + 1 + 18 + 18];
+        // Header: answer count = 1, record name is a pointer to offset 0x0C.
+        response[7] = 1;
+        int offset = 12;
+        response[offset++] = (byte) 0xC0;
+        response[offset++] = 0x0C;
+        response[offset++] = 0x00;
+        response[offset++] = 0x21; // NBSTAT
+        response[offset++] = 0x00;
+        response[offset++] = 0x01; // IN
+        offset += 4; // TTL
+        int dataLength = 1 + 18 + 18;
+        response[offset++] = (byte) (dataLength >> 8);
+        response[offset++] = (byte) dataLength;
+        response[offset++] = 2; // two names
+        writeNetBiosEntry(response, offset, "WORKGROUP", 0, 0x8000);
+        offset += 18;
+        writeNetBiosEntry(response, offset, "DESKTOP-ABC123", 0, 0x0000);
+        offset += 18;
+
+        assertEquals("DESKTOP-ABC123",
+                SystemDeviceInfoResolver.parseNetBiosResponse(
+                        "192.168.2.230", response, offset));
+        assertNull(SystemDeviceInfoResolver.parseNetBiosResponse(
+                "192.168.2.230", new byte[4], 4));
+    }
+
+    @Test
     void detectsLoopbackAddresses() {
         assertTrue(SystemDeviceInfoResolver.isLoopback("127.0.0.1"));
         assertTrue(SystemDeviceInfoResolver.isLoopback("::1"));
         assertTrue(SystemDeviceInfoResolver.isLoopback("localhost"));
         assertFalse(SystemDeviceInfoResolver.isLoopback("10.42.0.121"));
         assertFalse(SystemDeviceInfoResolver.isLoopback("192.168.1.10"));
+    }
+
+    private static void writeNetBiosEntry(
+            byte[] data, int offset, String name, int suffix, int flags) {
+        byte[] padded = new byte[15];
+        java.util.Arrays.fill(padded, (byte) ' ');
+        byte[] raw = name.getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+        System.arraycopy(raw, 0, padded, 0, Math.min(raw.length, padded.length));
+        System.arraycopy(padded, 0, data, offset, 15);
+        data[offset + 15] = (byte) suffix;
+        data[offset + 16] = (byte) (flags >> 8);
+        data[offset + 17] = (byte) flags;
     }
 }

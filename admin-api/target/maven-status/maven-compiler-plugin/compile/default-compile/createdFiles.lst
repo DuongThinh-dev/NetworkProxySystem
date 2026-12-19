@@ -32,6 +32,7 @@ com\networkproxy\service\ClientService.class
 com\networkproxy\controller\HealthController.class
 com\networkproxy\service\AuthService.class
 com\networkproxy\dto\ChangePasswordRequest.class
+com\networkproxy\dto\DeviceAliasRequest.class
 com\networkproxy\repository\LogRepository$QueryFilter.class
 com\networkproxy\service\AuditService.class
 com\networkproxy\config\WebConfig.class
@@ -51,4 +52,5 @@ com\networkproxy\service\ProxyControlClient$ProxyReloadResponse.class
 com\networkproxy\entity\AdminUser.class
 com\networkproxy\controller\DashboardController.class
 com\networkproxy\dto\TopTarget.class
+com\networkproxy\repository\DeviceAliasRepository.class
 com\networkproxy\entity\ConnectionLog.class

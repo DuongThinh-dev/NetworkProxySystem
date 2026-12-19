@@ -70,6 +70,18 @@ CREATE TABLE IF NOT EXISTS AdminUsers
     UNIQUE KEY UQ_AdminUsers_Username (Username)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Table: DeviceAliases
+-- Manual display names assigned by admins to client IPs. When present, the alias
+-- overrides the auto-resolved DeviceName in Admin API queries (including old logs).
+CREATE TABLE IF NOT EXISTS DeviceAliases
+(
+    ClientIp    VARCHAR(45) NOT NULL,
+    DisplayName VARCHAR(128) NOT NULL,
+    UpdatedAt   TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+
+    PRIMARY KEY (ClientIp)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Table: AdminAuditLogs
 CREATE TABLE IF NOT EXISTS AdminAuditLogs
 (

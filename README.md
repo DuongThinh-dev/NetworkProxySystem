@@ -2,7 +2,7 @@
 
 ## Giới thiệu (Project Overview)
 
-NetworkProxySystem là một hệ thống proxy mạng được phát triển bằng Java, cho phép kiểm soát và ghi log các kết nối HTTP, HTTPS và SSH. Dự án bao gồm 3 thành phần chính hoạt động độc lập nhưng kết nối chặt chẽ với nhau:
+NetworkProxySystem là một hệ thống proxy mạng được phát triển bằng Java, cho phép kiểm soát và ghi log các kết nối HTTP và HTTPS. Dự án bao gồm 3 thành phần chính hoạt động độc lập nhưng kết nối chặt chẽ với nhau:
 
 1. **Proxy Server** (port 8080): Máy chủ proxy xử lý các kết nối từ client
 2. **Admin API** (port 8081): Backend Spring Boot cung cấp REST API
@@ -59,7 +59,7 @@ Spring Boot có khả năng serve các file tĩnh (HTML/CSS/JS) từ thư mục 
   - IP client (hỗ trợ wildcard: `192.168.*`)
   - Target domain/IP
   - Port (1-65535)
-  - Protocol (HTTP/HTTPS/SSH)
+  - Protocol (HTTP/HTTPS)
 - Thiết lập priority (rule có priority cao hơn được áp dụng trước)
 - Bật/tắt rule mà không cần xóa
 - Tìm kiếm và lọc rule theo keyword và trạng thái
@@ -283,6 +283,10 @@ Lưu ý:
   ```powershell
   Get-Content -Raw database/mysql-migrate-device-info.sql | docker exec -i networkproxy-mysql mysql -uroot -p123456
   ```
+- Nếu nâng cấp từ bản cũ chưa có bảng đặt tên thủ công `DeviceAliases`, chạy migration (an toàn, idempotent):
+  ```powershell
+  Get-Content -Raw database/mysql-migrate-device-aliases.sql | docker exec -i networkproxy-mysql mysql -uroot -p123456
+  ```
 
 **Khởi động:**
 
@@ -355,7 +359,7 @@ Dự án sử dụng 4 bảng chính:
 | ClientIp | VARCHAR(45) | IP client (hỗ trợ wildcard `192.168.*`) |
 | Target | VARCHAR(253) | Domain hoặc IP đích |
 | TargetPort | INT | Port đích (1-65535) |
-| Protocol | VARCHAR(8) | HTTP, HTTPS, hoặc SSH |
+| Protocol | VARCHAR(8) | HTTP hoặc HTTPS |
 | Action | VARCHAR(5) | ALLOW hoặc BLOCK |
 | Priority | INT | Priority (số càng cao càng ưu tiên) |
 | IsEnabled | TINYINT(1) | Trạng thái bật/tắt |
@@ -369,18 +373,18 @@ Dự án sử dụng 4 bảng chính:
 | LogId | BIGINT | Primary key, auto-increment |
 | OccurredAt | TIMESTAMP(3) | Thời gian kết nối |
 | ClientIp | VARCHAR(45) | IP client |
-| DeviceName | VARCHAR(128) | Tên thiết bị client (reverse DNS PTR, nullable) |
+| DeviceName | VARCHAR(128) | Tên thiết bị client (reverse DNS PTR / NetBIOS / model từ User-Agent, nullable) |
 | MacAddress | VARCHAR(32) | Địa chỉ MAC client (ARP/neighbor table, nullable) |
 | Target | VARCHAR(253) | Target đích |
 | TargetPort | INT | Port đích |
-| Protocol | VARCHAR(8) | HTTP, HTTPS, SSH |
+| Protocol | VARCHAR(8) | HTTP, HTTPS |
 | Decision | VARCHAR(5) | ALLOW hoặc BLOCK |
 | MatchedRuleId | BIGINT | ID của rule đã khớp (nullable) |
 | ReasonCode | VARCHAR(64) | Lý do (RULE_MATCHED, DEFAULT_DENY, ...) |
 | ExecutionStatus | VARCHAR(10) | CONNECTED, BLOCKED, ERROR |
 | ErrorMessage | VARCHAR(1000) | Message lỗi (nếu có) |
 
-> `proxy-server` tự phân giải `DeviceName` bằng reverse DNS (PTR) và `MacAddress` từ bảng ARP của hệ điều hành theo IP client, có cache 60 giây. Với client cùng mạng LAN/hotspot, tên thiết bị và MAC sẽ hiển thị trên trang **Clients**, **Connection Logs** và **Tổng quan**. Log cũ trước khi nâng cấp sẽ để trống (`—`). Một số điện thoại dùng MAC ngẫu nhiên (locally administered) nên MAC hiển thị có thể khác MAC phần cứng.
+> `proxy-server` tự phân giải `DeviceName` theo thứ tự: reverse DNS (PTR), NetBIOS node status (UDP 137), rồi model thiết bị trích từ header `User-Agent` của request HTTP/CONNECT (ví dụ `Dalvik/2.1.0 (Linux; U; Android 15; V2361A Build/...)` → `V2361A`). Model học được sẽ được ghi nhớ theo IP client để dùng cho các kết nối sau dù request không còn header đó. `MacAddress` lấy từ bảng ARP của hệ điều hành theo IP client; kết quả DNS/ARP được cache 60 giây. Một số điện thoại dùng MAC ngẫu nhiên (locally administered) và không công bố PTR/NetBIOS, nên tên thiết bị có thể để trống (`—`) nếu traffic không có User-Agent chứa model. Trên trang **Clients**, quản trị viên có thể bấm **Đặt tên** để gán tên thủ công (lưu ở bảng `DeviceAliases`); tên này ghi đè tên tự động trong **Clients**, **Connection Logs** và **Tổng quan** cho cả log cũ lẫn log mới của IP đó, và có thể xóa để quay lại tên tự động. Log cũ trước khi nâng cấp sẽ để trống (`—`) nếu chưa đặt tên thủ công.
 
 #### 3. `AdminUsers` - Tài khoản quản trị
 
@@ -406,6 +410,16 @@ Dự án sử dụng 4 bảng chính:
 | EntityId | BIGINT | ID của entity (nullable) |
 | Details | VARCHAR(1000) | Chi tiết bổ sung |
 | CreatedAt | TIMESTAMP(3) | Thời gian |
+
+#### 5. `DeviceAliases` - Tên thiết bị đặt thủ công
+
+| Cột | Kiểu | Mô tả |
+|-----|------|-------|
+| ClientIp | VARCHAR(45) | Primary key, IP client được đặt tên |
+| DisplayName | VARCHAR(128) | Tên hiển thị do quản trị viên đặt |
+| UpdatedAt | TIMESTAMP(3) | Thời gian cập nhật |
+
+> Tên thủ công được ưu tiên hơn `DeviceName` tự động khi Admin API trả về **Clients**, **Connection Logs** và **Tổng quan**. Dữ liệu gốc `ConnectionLogs.DeviceName` không bị sửa, nên khi xóa tên thủ công thiết bị sẽ quay lại hiển thị tên tự động (nếu có).
 
 ## Chạy các thành phần (Running Components)
 
@@ -578,8 +592,6 @@ Proxy Server đọc cấu hình từ `proxy-server/src/main/resources/applicatio
 | `PROXY_CLIENT_TIMEOUT` | `60000` | Timeout phía client (ms) |
 | `HTTPS_ENABLED` | `true` | Cho phép HTTPS CONNECT |
 | `HTTPS_ALLOW_PRIVATE_DESTINATIONS` | `false` | Cho phép kết nối tới private IP |
-| `SSH_ENABLED` | `true` | Cho phép SSH tunnel |
-| `SSH_KNOWN_HOSTS_PATH` | `~/.ssh/known_hosts` | Đường dẫn file known_hosts |
 | `NETWORK_PROXY_DB_ENABLED` | `true` | Bật kết nối database để đọc rules |
 | `NETWORK_PROXY_DB_URL` | (giống Admin API) | JDBC URL |
 | `NETWORK_PROXY_DB_USERNAME` | `root` | MySQL username |
@@ -725,7 +737,8 @@ NetworkProxySystem/
 ├── database/                           # MySQL scripts
 │   ├── mysql-create-tables.sql         # Create all tables
 │   ├── mysql-indexes.sql               # Create indexes
-│   └── mysql-migrate-device-info.sql   # Add DeviceName / MacAddress columns to existing DB
+│   ├── mysql-migrate-device-info.sql   # Add DeviceName / MacAddress columns to existing DB
+│   └── mysql-migrate-device-aliases.sql # Add DeviceAliases table to existing DB
 │
 ├── docker-compose.yml                  # MySQL container definition
 ├── .gitignore
@@ -888,7 +901,7 @@ Lấy danh sách connection logs (có phân trang).
 **Query params:**
 - `clientIp`: Lọc theo IP
 - `target`: Lọc theo target
-- `protocol`: HTTP, HTTPS, hoặc SSH
+- `protocol`: HTTP hoặc HTTPS
 - `decision`: ALLOW hoặc BLOCK
 - `status`: CONNECTED, BLOCKED, hoặc ERROR
 - `fromDate`: ISO 8601 timestamp
@@ -1091,8 +1104,6 @@ File: `proxy-server/src/main/resources/application.properties`
 | `proxy.client-timeout` | `60000` | Client timeout (ms) |
 | `https.enabled` | `true` | Cho phép HTTPS CONNECT |
 | `https.allow-private-destinations` | `false` | Cho phép kết nối tới private IP |
-| `ssh.enabled` | `true` | Cho phép SSH |
-| `ssh.known-hosts-path` | `~/.ssh/known_hosts` | File known_hosts |
 | `proxy.control.enabled` | `false` | Bật Control API |
 | `proxy.control.host` | `127.0.0.1` | Địa chỉ bind Control API |
 | `proxy.control.port` | `8082` | Port Control API |

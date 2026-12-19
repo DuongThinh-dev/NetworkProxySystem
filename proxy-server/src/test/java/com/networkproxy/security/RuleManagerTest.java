@@ -45,70 +45,7 @@ class RuleManagerTest {
         assertEquals(List.of(rule(1, true)), manager.getRules());
     }
 
-    @Test
-    void reloadLoadsSshRule() throws SQLException {
-        AccessRule sshRule = protocolRule(12, "SSH", 22, true);
-        AtomicReference<List<AccessRule>> source =
-                new AtomicReference<>(List.of());
-        RuleManager manager = new RuleManager(source::get);
 
-        source.set(List.of(sshRule));
-        manager.reload();
-
-        assertEquals(List.of(sshRule), manager.getRules());
-        assertEquals("SSH", manager.getRules().get(0).protocol());
-        assertEquals(22, manager.getRules().get(0).targetPort());
-    }
-
-    @Test
-    void disabledSshRuleIsExcluded() throws SQLException {
-        AccessRule enabledSshRule = protocolRule(13, "SSH", 22, true);
-        AccessRule disabledSshRule = protocolRule(14, "SSH", 2222, false);
-        RuleManager manager = new RuleManager(() ->
-                List.of(enabledSshRule, disabledSshRule));
-
-        assertEquals(List.of(enabledSshRule), manager.getRules());
-        assertTrue(manager.getRules().stream()
-                .noneMatch(rule -> rule.id() == disabledSshRule.id()));
-    }
-
-    @Test
-    void reloadLoadsHttpHttpsAndSshRules() throws SQLException {
-        AtomicReference<List<AccessRule>> source =
-                new AtomicReference<>(List.of());
-        RuleManager manager = new RuleManager(source::get);
-        AccessRule httpRule = protocolRule(15, "HTTP", 80, true);
-        AccessRule httpsRule = protocolRule(16, "HTTPS", 443, true);
-        AccessRule sshRule = protocolRule(17, "SSH", 22, true);
-
-        source.set(List.of(httpRule, httpsRule, sshRule));
-        manager.reload();
-
-        assertEquals(3, manager.getRules().size());
-        assertTrue(manager.getRules().stream()
-                .anyMatch(rule -> "HTTP".equals(rule.protocol())));
-        assertTrue(manager.getRules().stream()
-                .anyMatch(rule -> "HTTPS".equals(rule.protocol())));
-        assertTrue(manager.getRules().stream()
-                .anyMatch(rule -> "SSH".equals(rule.protocol())));
-    }
-
-    @Test
-    void failedReloadKeepsSshSnapshot() throws SQLException {
-        AccessRule sshRule = protocolRule(18, "SSH", 22, true);
-        AtomicReference<Boolean> fail = new AtomicReference<>(false);
-        RuleManager manager = new RuleManager(() -> {
-            if (fail.get()) {
-                throw new SQLException("database unavailable");
-            }
-            return List.of(sshRule);
-        });
-
-        fail.set(true);
-        assertThrows(SQLException.class, manager::reload);
-        assertEquals(List.of(sshRule), manager.getRules());
-        assertEquals("SSH", manager.getRules().get(0).protocol());
-    }
 
     @Test
     void concurrentReadsObserveCompleteSnapshots() throws Exception {

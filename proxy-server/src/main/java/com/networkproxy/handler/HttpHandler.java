@@ -2,6 +2,7 @@ package com.networkproxy.handler;
 
 import com.networkproxy.logging.ConnectionLog;
 import com.networkproxy.logging.ConnectionLogger;
+import com.networkproxy.logging.UserAgentDeviceName;
 import com.networkproxy.security.AccessControlService;
 import com.networkproxy.security.AccessRule;
 
@@ -50,6 +51,7 @@ public class HttpHandler implements ProtocolHandler {
         }
 
         String headers = new String(headerBytes, StandardCharsets.ISO_8859_1);
+        String deviceNameHint = UserAgentDeviceName.fromHeaderBlock(headers);
         String[] lines = headers.split("\r\n", -1);
         if (lines.length == 0 || lines[0].isBlank()) {
             sendError(clientOutput, 400, "Bad Request");
@@ -96,7 +98,8 @@ public class HttpHandler implements ProtocolHandler {
                             accessRequest,
                             decision,
                             ConnectionLog.ExecutionStatus.BLOCKED,
-                            null);
+                            null,
+                            deviceNameHint);
                 }
                 sendError(clientOutput, 403, "Forbidden");
                 return;
@@ -112,14 +115,16 @@ public class HttpHandler implements ProtocolHandler {
                         lines,
                         contentLength,
                         accessRequest,
-                        decision);
+                        decision,
+                        deviceNameHint);
             } catch (IOException e) {
                 if (connectionLogger != null) {
                     connectionLogger.log(
                             accessRequest,
                             decision,
                             ConnectionLog.ExecutionStatus.ERROR,
-                            "HTTP upstream connection failed");
+                            "HTTP upstream connection failed",
+                            deviceNameHint);
                 }
                 sendError(clientOutput, 502, "Bad Gateway");
             }
@@ -156,7 +161,8 @@ public class HttpHandler implements ProtocolHandler {
             String[] lines,
             long contentLength,
             AccessControlService.AccessRequest accessRequest,
-            AccessControlService.AccessDecision decision
+            AccessControlService.AccessDecision decision,
+            String deviceNameHint
     ) throws IOException {
         byte[] body = clientInput.readNBytes((int) contentLength);
         if (body.length != contentLength) {
@@ -174,7 +180,8 @@ public class HttpHandler implements ProtocolHandler {
                         accessRequest,
                         decision,
                         ConnectionLog.ExecutionStatus.CONNECTED,
-                        null);
+                        null,
+                        deviceNameHint);
             }
 
             OutputStream remoteOutput = remoteSocket.getOutputStream();
@@ -187,7 +194,8 @@ public class HttpHandler implements ProtocolHandler {
                     accessRequest,
                     decision,
                     ConnectionLog.ExecutionStatus.ERROR,
-                    "HTTP upstream connection failed");
+                    "HTTP upstream connection failed",
+                    deviceNameHint);
         }
             sendError(clientOutput, 502, "Bad Gateway");
         }
